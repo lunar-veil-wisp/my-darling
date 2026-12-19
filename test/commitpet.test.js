@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { PETS, PET_IDS } from '../src/core/pets.js';
 import { THEME_IDS } from '../src/core/themes.js';
-import { MOOD_IDS, computeLevel, evaluatePetState } from '../src/core/engine.js';
+import { MOOD_IDS, computeLevel, evaluatePetState, evaluateAchievements } from '../src/core/engine.js';
 import { renderPetSvg } from '../src/core/renderer.js';
 
 test('all pixel pets have valid 16x16 multi-frame grids', () => {
@@ -22,14 +22,30 @@ test('all pixel pets have valid 16x16 multi-frame grids', () => {
   }
 });
 
-test('level and evolution curve progresses smoothly', () => {
-  const rookie = computeLevel(5);
-  const mid = computeLevel(400);
-  const legend = computeLevel(3000);
+test('6-tier level & mythic prestige curve rewards heavy contributors', () => {
+  const rookie = computeLevel({ yearlyContributions: 5 });
+  const builder = computeLevel({ yearlyContributions: 400, totalStars: 20, totalPRs: 10 });
+  const mythic = computeLevel({ yearlyContributions: 2500, totalStars: 1500, totalPRs: 120 });
 
   assert.equal(rookie.level, 1);
-  assert.ok(mid.level >= 5 && mid.level < 30);
-  assert.ok(legend.level >= 30);
+  assert.ok(builder.level >= 12 && builder.level < 30);
+  assert.ok(mythic.level >= 50, `Expected mythic level >= 50, got ${mythic.level}`);
+});
+
+test('achievement engine unlocks all 6 slots for top open-source contributors', () => {
+  const res = evaluateAchievements({
+    totalStars: 1500,
+    streakDays: 42,
+    longestStreak: 120,
+    yearlyContributions: 2400,
+    totalPRs: 65,
+    languageCount: 5,
+    repoCount: 25,
+  });
+
+  assert.equal(res.unlockedCount, 6);
+  assert.equal(res.displayBadges.length, 4);
+  assert.equal(res.displayBadges[0].rarity, 'mythic');
 });
 
 test('mood priority triggers expected easter eggs', () => {
@@ -55,13 +71,22 @@ test('mood priority triggers expected easter eggs', () => {
   );
 });
 
-test('renderer generates GitHub-safe animated SVGs for every pet, theme, and mood', () => {
+test('v0.2 renderer generates GitHub-safe animated SVGs with achievements & Tech DNA', () => {
   const sampleStats = {
     username: 'test<user>&dev',
     primaryLanguage: 'C',
-    yearlyContributions: 650,
-    weeklyCommits: 18,
-    streakDays: 6,
+    topLanguages: [
+      { name: 'C', percent: 60 },
+      { name: 'JavaScript', percent: 40 },
+    ],
+    languageCount: 3,
+    yearlyContributions: 1250,
+    weeklyCommits: 28,
+    streakDays: 14,
+    longestStreak: 35,
+    totalStars: 180,
+    totalPRs: 24,
+    repoCount: 12,
     daysSinceLastCommit: 0,
   };
 
@@ -71,9 +96,11 @@ test('renderer generates GitHub-safe animated SVGs for every pet, theme, and moo
         const svg = renderPetSvg(sampleStats, { pet, theme, moodOverride: mood, lang: 'zh' });
         assert.ok(svg.startsWith('<svg '), 'should output valid svg root');
         assert.ok(svg.includes('</svg>'), 'should close svg root');
-        assert.ok(!svg.includes('<script'), 'must never contain <script> (blocked by GitHub)');
+        assert.ok(!svg.includes('<script'), 'must never contain <script>');
         assert.ok(svg.includes('@keyframes'), 'should contain CSS animations');
         assert.ok(svg.includes('test&lt;user&gt;&amp;dev'), 'must XML-escape username');
+        assert.ok(svg.includes('技术栈基因'), 'should include Tech DNA bar');
+        assert.ok(svg.includes('成就 6/6'), 'should display unlocked achievement count');
       }
     }
   }

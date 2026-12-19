@@ -1,13 +1,22 @@
 /**
- * GitHub data fetcher for CommitPet.
- * - With a GITHUB_TOKEN (default in GitHub Actions): uses GitHub GraphQL API for exact yearly contribution calendar + top language, plus recent public events for late-night/weekend easter eggs.
- * - Without a token (local testing / browser preview): falls back cleanly to GitHub public REST API.
+ * GitHub data fetcher for CommitPet v0.2.
+ * Fetches rich developer stats (contributions, streaks, total stars, PRs, repo count,
+ * Top 3 language breakdown, and late-night/weekend signals) with automatic retry.
  */
 
 const GRAPHQL_QUERY = `
   query ($login: String!) {
     user(login: $login) {
+      createdAt
+      followers {
+        totalCount
+      }
+      pullRequests {
+        totalCount
+      }
       contributionsCollection {
+        totalCommitContributions
+        totalPullRequestContributions
         contributionCalendar {
           totalContributions
           weeks {
@@ -18,8 +27,10 @@ const GRAPHQL_QUERY = `
           }
         }
       }
-      repositories(first: 20, ownerAffiliations: OWNER, isFork: false, orderBy: { field: PUSHED_AT, direction: DESC }) {
+      repositories(first: 50, ownerAffiliations: OWNER, isFork: false, orderBy: { field: UPDATED_AT, direction: DESC }) {
+        totalCount
         nodes {
+          stargazerCount
           primaryLanguage {
             name
           }
@@ -29,10 +40,28 @@ const GRAPHQL_QUERY = `
   }
 `;
 
+async function fetchWithRetry(url, options, retries = 2) {
+  let lastErr;
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    try {
+      const res = await fetch(url, {
+        ...options,
+        signal: AbortSignal.timeout(15000),
+      });
+      return res;
+    } catch (err) {
+      lastErr = err;
+      if (attempt < retries) {
+        await new Promise((r) => setTimeout(r, 600 * (attempt + 1)));
+      }
+    }
+  }
+  throw lastErr;
+}
+
 function computeCalendarMetrics(days) {
-  // days is sorted ascending by YYYY-MM-DD
   if (!days.length) {
-    return { streakDays: 0, weeklyCommits: 0, daysSinceLastCommit: 30 };
+    return { streakDays: 0, longestStreak: 0, weeklyCommits: 0, daysSinceLastCommit: 30 };
   }
 
   const last7 = days.slice(-7);
@@ -46,7 +75,7 @@ function computeCalendarMetrics(days) {
     }
   }
 
-  // Count active streak ending today or yesterday
+  // Current streak ending today or yesterday
   let streakDays = 0;
   let idx = days.length - 1;
   if (idx >= 0 && days[idx].contributionCount === 0) {
@@ -57,7 +86,19 @@ function computeCalendarMetrics(days) {
     idx--;
   }
 
-  return { streakDays, weeklyCommits, daysSinceLastCommit };
+  // Longest streak within the calendar year
+  let longestStreak = 0;
+  let run = 0;
+  for (const d of days) {
+    if (d.contributionCount > 0) {
+      run++;
+      if (run > longestStreak) longestStreak = run;
+    } else {
+      run = 0;
+    }
+  }
+
+  return { streakDays, longestStreak, weeklyCommits, daysSinceLastCommit };
 }
 
 function analyzeRecentEvents(events, timezoneOffsetHours = 8) {
@@ -71,10 +112,9 @@ function analyzeRecentEvents(events, timezoneOffsetHours = 8) {
     const ts = Date.parse(ev.created_at);
     if (!Number.isFinite(ts) || now - ts > sevenDaysMs) continue;
 
-    // Shift into user's local timezone for accurate late-night & weekend checks
     const localDate = new Date(ts + timezoneOffsetHours * 3600 * 1000);
     const hour = localDate.getUTCHours();
-    const dayOfWeek = localDate.getUTCDay(); // 0 = Sun, 6 = Sat
+    const dayOfWeek = localDate.getUTCDay();
     const commitCount = Math.max(1, ev.payload?.size || ev.payload?.commits?.length || 1);
 
     if (hour >= 0 && hour < 5) {
@@ -88,25 +128,35 @@ function analyzeRecentEvents(events, timezoneOffsetHours = 8) {
   return { hasLateNightCommit, weekendCommits };
 }
 
-function pickPrimaryLanguage(langNames) {
+function computeLanguageBreakdown(langNames) {
   const counts = new Map();
+  let total = 0;
   for (const name of langNames) {
     if (!name) continue;
     counts.set(name, (counts.get(name) || 0) + 1);
+    total++;
   }
-  let best = 'Unknown';
-  let max = 0;
-  for (const [lang, count] of counts.entries()) {
-    if (count > max) {
-      best = lang;
-      max = count;
-    }
+  if (!total) {
+    return { primaryLanguage: 'Unknown', topLanguages: [], languageCount: 0 };
   }
-  return best;
+
+  const sorted = [...counts.entries()].sort((a, b) => b[1] - a[1]);
+  const top3 = sorted.slice(0, 3);
+  const topSum = top3.reduce((s, [, c]) => s + c, 0);
+  const topLanguages = top3.map(([name, count]) => ({
+    name,
+    percent: Math.max(1, Math.round((count / topSum) * 100)),
+  }));
+
+  return {
+    primaryLanguage: sorted[0][0],
+    topLanguages,
+    languageCount: sorted.length,
+  };
 }
 
 /**
- * Fetch GitHub contribution & activity stats for a username.
+ * Fetch comprehensive GitHub activity stats for a username.
  * @param {string} username
  * @param {object} [opts]
  * @param {string} [opts.token]
@@ -123,61 +173,75 @@ export async function fetchGitHubStats(username, opts = {}) {
     headers.Authorization = `Bearer ${token}`;
   }
 
-  // Fetch recent public events for late-night / weekend detection
   let events = [];
   try {
-    const evRes = await fetch(
+    const evRes = await fetchWithRetry(
       `https://api.github.com/users/${encodeURIComponent(username)}/events/public?per_page=30`,
-      { headers }
+      { headers },
+      1
     );
     if (evRes.ok) {
       events = await evRes.json();
     }
   } catch {
-    // Non-fatal: events are used for optional easter eggs
+    // Optional signal
   }
 
   const eventSignals = analyzeRecentEvents(events, timezoneOffset);
 
-  // Preferred path: GraphQL API (exact contribution calendar)
+  // Preferred path: GraphQL API (exact yearly calendar, stars, PRs, repos)
   if (token) {
-    const gqlRes = await fetch('https://api.github.com/graphql', {
-      method: 'POST',
-      headers: {
-        ...headers,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({ query: GRAPHQL_QUERY, variables: { login: username } }),
-    });
+    try {
+      const gqlRes = await fetchWithRetry(
+        'https://api.github.com/graphql',
+        {
+          method: 'POST',
+          headers: { ...headers, 'Content-Type': 'application/json' },
+          body: JSON.stringify({ query: GRAPHQL_QUERY, variables: { login: username } }),
+        },
+        2
+      );
 
-    if (gqlRes.ok) {
-      const payload = await gqlRes.json();
-      const user = payload?.data?.user;
-      if (user) {
-        const cal = user.contributionsCollection.contributionCalendar;
-        const days = cal.weeks.flatMap((w) => w.contributionDays);
-        const metrics = computeCalendarMetrics(days);
-        const languages = (user.repositories?.nodes || []).map((r) => r?.primaryLanguage?.name);
+      if (gqlRes.ok) {
+        const payload = await gqlRes.json();
+        const user = payload?.data?.user;
+        if (user) {
+          const cal = user.contributionsCollection.contributionCalendar;
+          const days = cal.weeks.flatMap((w) => w.contributionDays);
+          const metrics = computeCalendarMetrics(days);
+          const repoNodes = user.repositories?.nodes || [];
+          const totalStars = repoNodes.reduce((s, r) => s + (r?.stargazerCount || 0), 0);
+          const langInfo = computeLanguageBreakdown(repoNodes.map((r) => r?.primaryLanguage?.name));
 
-        return {
-          username,
-          yearlyContributions: cal.totalContributions,
-          weeklyCommits: metrics.weeklyCommits,
-          streakDays: metrics.streakDays,
-          daysSinceLastCommit: metrics.daysSinceLastCommit,
-          primaryLanguage: pickPrimaryLanguage(languages),
-          hasLateNightCommit: eventSignals.hasLateNightCommit,
-          weekendCommits: eventSignals.weekendCommits,
-        };
+          return {
+            username,
+            yearlyContributions: cal.totalContributions,
+            weeklyCommits: metrics.weeklyCommits,
+            streakDays: metrics.streakDays,
+            longestStreak: metrics.longestStreak,
+            daysSinceLastCommit: metrics.daysSinceLastCommit,
+            totalStars,
+            totalPRs: user.pullRequests?.totalCount || 0,
+            repoCount: user.repositories?.totalCount || repoNodes.length,
+            followers: user.followers?.totalCount || 0,
+            primaryLanguage: langInfo.primaryLanguage,
+            topLanguages: langInfo.topLanguages,
+            languageCount: langInfo.languageCount,
+            hasLateNightCommit: eventSignals.hasLateNightCommit,
+            weekendCommits: eventSignals.weekendCommits,
+          };
+        }
       }
+    } catch {
+      // Fall through to REST API
     }
   }
 
-  // Fallback path: Public REST API (no token required)
+  // Fallback path: Public REST API
   const [userRes, reposRes] = await Promise.all([
-    fetch(`https://api.github.com/users/${encodeURIComponent(username)}`, { headers }),
-    fetch(
-      `https://api.github.com/users/${encodeURIComponent(username)}/repos?sort=pushed&per_page=20&type=owner`,
+    fetchWithRetry(`https://api.github.com/users/${encodeURIComponent(username)}`, { headers }),
+    fetchWithRetry(
+      `https://api.github.com/users/${encodeURIComponent(username)}/repos?sort=updated&per_page=50&type=owner`,
       { headers }
     ),
   ]);
@@ -188,11 +252,12 @@ export async function fetchGitHubStats(username, opts = {}) {
 
   const userData = await userRes.json();
   const reposData = reposRes.ok ? await reposRes.json() : [];
-  const primaryLanguage = pickPrimaryLanguage(
-    (Array.isArray(reposData) ? reposData : []).map((r) => r.language)
-  );
+  const ownRepos = (Array.isArray(reposData) ? reposData : []).filter((r) => !r.fork);
+  const totalStars = ownRepos.reduce((sum, r) => sum + (r.stargazers_count || 0), 0);
+  const langInfo = computeLanguageBreakdown(ownRepos.map((r) => r.language));
 
   const pushEvents = (Array.isArray(events) ? events : []).filter((e) => e.type === 'PushEvent');
+  const prEvents = (Array.isArray(events) ? events : []).filter((e) => e.type === 'PullRequestEvent');
   const now = Date.now();
   const sevenDaysMs = 7 * 24 * 60 * 60 * 1000;
   let weeklyCommits = 0;
@@ -215,14 +280,22 @@ export async function fetchGitHubStats(username, opts = {}) {
     weeklyCommits * 8,
     (userData.public_repos || 1) * 18 + pushEvents.length * 6
   );
+  const streakDays = Math.min(activeDates.size, 7);
 
   return {
     username: userData.login || username,
     yearlyContributions: estimatedYearly,
     weeklyCommits,
-    streakDays: Math.min(activeDates.size, 7),
+    streakDays,
+    longestStreak: streakDays,
     daysSinceLastCommit,
-    primaryLanguage,
+    totalStars,
+    totalPRs: prEvents.length,
+    repoCount: userData.public_repos || ownRepos.length,
+    followers: userData.followers || 0,
+    primaryLanguage: langInfo.primaryLanguage,
+    topLanguages: langInfo.topLanguages,
+    languageCount: langInfo.languageCount,
     hasLateNightCommit: eventSignals.hasLateNightCommit,
     weekendCommits: eventSignals.weekendCommits,
   };

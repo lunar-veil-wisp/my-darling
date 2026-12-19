@@ -1,10 +1,6 @@
 #!/usr/bin/env node
 /**
- * Local CLI for generating CommitPet animated SVGs & showcase demos.
- *
- * Usage:
- *   node src/cli.js --demo
- *   node src/cli.js --user octocat --pet capybara --theme dark --out my-pet.svg
+ * Local CLI for generating CommitPet v0.2 animated SVGs & showcase demos.
  */
 
 import fs from 'node:fs';
@@ -37,12 +33,22 @@ async function generateDemoGallery(outDir) {
     {
       file: 'cat-night-dark.svg',
       stats: {
-        username: 'dev-mochi',
+        username: 'sys-alchemist',
         primaryLanguage: 'C',
-        yearlyContributions: 486,
+        topLanguages: [
+          { name: 'C', percent: 62 },
+          { name: 'Python', percent: 24 },
+          { name: 'Shell', percent: 14 },
+        ],
+        languageCount: 3,
+        yearlyContributions: 620,
         weeklyCommits: 24,
-        streakDays: 8,
+        streakDays: 12,
+        longestStreak: 19,
         daysSinceLastCommit: 0,
+        totalStars: 48,
+        totalPRs: 16,
+        repoCount: 11,
         hasLateNightCommit: true,
       },
       options: { pet: 'cat', theme: 'dark', lang: 'zh', moodOverride: 'night-owl' },
@@ -50,12 +56,22 @@ async function generateDemoGallery(outDir) {
     {
       file: 'capybara-streak-light.svg',
       stats: {
-        username: 'zen-coder',
-        primaryLanguage: 'Python',
-        yearlyContributions: 1280,
-        weeklyCommits: 31,
-        streakDays: 14,
+        username: 'open-source-hero',
+        primaryLanguage: 'TypeScript',
+        topLanguages: [
+          { name: 'TypeScript', percent: 54 },
+          { name: 'Rust', percent: 28 },
+          { name: 'Go', percent: 18 },
+        ],
+        languageCount: 5,
+        yearlyContributions: 2450,
+        weeklyCommits: 46,
+        streakDays: 38,
+        longestStreak: 112,
         daysSinceLastCommit: 0,
+        totalStars: 1680,
+        totalPRs: 84,
+        repoCount: 28,
       },
       options: { pet: 'capybara', theme: 'light', lang: 'zh', moodOverride: 'streak' },
     },
@@ -63,11 +79,21 @@ async function generateDemoGallery(outDir) {
       file: 'bonsai-legend-gameboy.svg',
       stats: {
         username: 'pixel-sage',
-        primaryLanguage: 'TypeScript',
-        yearlyContributions: 2650,
-        weeklyCommits: 18,
-        streakDays: 21,
+        primaryLanguage: 'Rust',
+        topLanguages: [
+          { name: 'Rust', percent: 68 },
+          { name: 'C++', percent: 20 },
+          { name: 'Python', percent: 12 },
+        ],
+        languageCount: 4,
+        yearlyContributions: 1480,
+        weeklyCommits: 19,
+        streakDays: 32,
+        longestStreak: 45,
         daysSinceLastCommit: 0,
+        totalStars: 320,
+        totalPRs: 29,
+        repoCount: 16,
       },
       options: { pet: 'bonsai', theme: 'gameboy', lang: 'en', moodOverride: 'happy' },
     },
@@ -75,11 +101,20 @@ async function generateDemoGallery(outDir) {
       file: 'cat-sleeping-sakura.svg',
       stats: {
         username: 'afk-hacker',
-        primaryLanguage: 'Rust',
+        primaryLanguage: 'Python',
+        topLanguages: [
+          { name: 'Python', percent: 70 },
+          { name: 'JavaScript', percent: 30 },
+        ],
+        languageCount: 2,
         yearlyContributions: 210,
         weeklyCommits: 0,
         streakDays: 0,
+        longestStreak: 6,
         daysSinceLastCommit: 19,
+        totalStars: 5,
+        totalPRs: 2,
+        repoCount: 4,
       },
       options: { pet: 'cat', theme: 'sakura', lang: 'zh', moodOverride: 'sleeping' },
     },
@@ -106,16 +141,27 @@ async function main() {
   if (args.user && !args.mock) {
     console.log(`Fetching GitHub profile stats for @${username}...`);
     stats = await fetchGitHubStats(username, {
+      token: args.token || process.env.GITHUB_TOKEN || '',
       timezoneOffset: Number(args.tz ?? 8),
     });
   } else {
     stats = {
       username,
       primaryLanguage: args.language || 'C',
+      topLanguages: [
+        { name: args.language || 'C', percent: 68 },
+        { name: 'JavaScript', percent: 22 },
+        { name: 'HTML', percent: 10 },
+      ],
+      languageCount: 3,
       yearlyContributions: Number(args.yearly ?? 420),
       weeklyCommits: Number(args.weekly ?? 16),
       streakDays: Number(args.streak ?? 6),
+      longestStreak: Number(args.streak ?? 6),
       daysSinceLastCommit: Number(args.inactive ?? 0),
+      totalStars: Number(args.stars ?? 25),
+      totalPRs: Number(args.prs ?? 8),
+      repoCount: Number(args.repos ?? 6),
       hasLateNightCommit: Boolean(args.night),
     };
   }

@@ -249,6 +249,30 @@ export const PROPS = {
       '.KKKKKKKK.',
     ],
   },
+  trophy: {
+    palette: { K: '#451a03', G: '#facc15', H: '#fef08a', D: '#ca8a04' },
+    grid: [
+      '.KKKKKKKK.',
+      'KKGHGGGGKK',
+      'K.KGGGGK.K',
+      '.KKGDDGKK.',
+      '...KGGK...',
+      '...KDDK...',
+      '..KKKKKK..',
+    ],
+  },
+  miniPlant: {
+    palette: { K: '#14532d', G: '#22c55e', L: '#86efac', P: '#c26a4a', B: '#7c2d12' },
+    grid: [
+      '..KK.KK..',
+      '.KGLKLGK.',
+      '..KKGKK..',
+      '.KKKKKKK.',
+      '.KPPPPPK.',
+      '..KBBBK..',
+      '..KKKKK..',
+    ],
+  },
 };
 
 export const PET_IDS = Object.keys(PETS);

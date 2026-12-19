@@ -14,6 +14,9 @@ const GRAPHQL_QUERY = `
       pullRequests {
         totalCount
       }
+      issues {
+        totalCount
+      }
       contributionsCollection {
         totalCommitContributions
         totalPullRequestContributions
@@ -222,6 +225,7 @@ export async function fetchGitHubStats(username, opts = {}) {
             daysSinceLastCommit: metrics.daysSinceLastCommit,
             totalStars,
             totalPRs: user.pullRequests?.totalCount || 0,
+            totalIssues: user.issues?.totalCount || 0,
             repoCount: user.repositories?.totalCount || repoNodes.length,
             followers: user.followers?.totalCount || 0,
             primaryLanguage: langInfo.primaryLanguage,
@@ -258,6 +262,9 @@ export async function fetchGitHubStats(username, opts = {}) {
 
   const pushEvents = (Array.isArray(events) ? events : []).filter((e) => e.type === 'PushEvent');
   const prEvents = (Array.isArray(events) ? events : []).filter((e) => e.type === 'PullRequestEvent');
+  const issueEvents = (Array.isArray(events) ? events : []).filter(
+    (e) => e.type === 'IssuesEvent' || e.type === 'IssueCommentEvent'
+  );
   const now = Date.now();
   const sevenDaysMs = 7 * 24 * 60 * 60 * 1000;
   let weeklyCommits = 0;
@@ -291,6 +298,7 @@ export async function fetchGitHubStats(username, opts = {}) {
     daysSinceLastCommit,
     totalStars,
     totalPRs: prEvents.length,
+    totalIssues: issueEvents.length,
     repoCount: userData.public_repos || ownRepos.length,
     followers: userData.followers || 0,
     primaryLanguage: langInfo.primaryLanguage,

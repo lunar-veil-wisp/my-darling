@@ -15,7 +15,7 @@ jobs:
       - name: Generate CommitPet SVG
         uses: lunar-veil-wisp/my-darling@main
         with:
-          pet: "cat"
+          pet: "deepseek"      # deepseek | zhipu | gpt | gemini | claude | cat | capybara | bonsai
           theme: "auto"
           lang: "zh"
           timezone_offset: "8"

@@ -1,0 +1,251 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="268" viewBox="0 0 540 268" role="img" aria-label="Gemini 娘 · 星辉 - CommitPet">
+  <title>Gemini 娘 · 星辉 (@starlight-dev · 类型架构师) - CommitPet</title>
+  <defs>
+    <linearGradient id="cp-gemini-light-skin" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fff4ec"/>
+      <stop offset="100%" stop-color="#fde0ce"/>
+    </linearGradient>
+    <linearGradient id="cp-gemini-light-hair" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#c4b5fd"/>
+      <stop offset="32%" stop-color="#7c3aed"/>
+      <stop offset="100%" stop-color="#3b0764"/>
+    </linearGradient>
+    <linearGradient id="cp-gemini-light-eye" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#4f46e5"/>
+      <stop offset="100%" stop-color="#f472b6"/>
+    </linearGradient>
+    <linearGradient id="cp-gemini-light-outfit" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#4c1d95"/>
+      <stop offset="100%" stop-color="#3b0764"/>
+    </linearGradient>
+    <linearGradient id="cp-gem-grad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#60a5fa"/>
+      <stop offset="50%" stop-color="#a855f7"/>
+      <stop offset="100%" stop-color="#f472b6"/>
+    </linearGradient>
+  </defs>
+  <style>
+    .cp-pixel { shape-rendering: crispEdges; }
+    .cp-frame-a { animation: cpBlinkA 2.8s steps(1, end) infinite; }
+    .cp-frame-b { animation: cpBlinkB 2.8s steps(1, end) infinite; }
+    .cp-bounce { animation: cpBounce 2.2s ease-in-out infinite; }
+    .cp-bounce-fast { animation: cpBounceFast 0.8s ease-in-out infinite; }
+    .cp-breathe-slow { animation: cpBreathe 3.2s ease-in-out infinite; }
+    .cp-sway { animation: cpSway 3.6s ease-in-out infinite; transform-origin: 100px 95px; }
+    .cp-shadow { animation: cpShadow 2.2s ease-in-out infinite; transform-origin: 100px 175px; }
+    .cp-float-slow { animation: cpFloat 2.4s ease-in-out infinite; }
+    .cp-heart { animation: cpHeart 2.2s ease-out infinite; }
+    .cp-heart-alt { animation: cpHeart 2.2s ease-out 0.9s infinite; }
+    .cp-flame { animation: cpFlame 0.6s ease-in-out infinite; }
+    .cp-flame-alt { animation: cpFlame 0.6s ease-in-out 0.3s infinite; }
+    .cp-cloud { animation: cpCloud 9s linear infinite; }
+    .cp-cloud-slow { animation: cpCloud 13s linear infinite; }
+    .cp-twinkle-a { animation: cpTwinkle 1.8s ease-in-out infinite; }
+    .cp-twinkle-b { animation: cpTwinkle 2.4s ease-in-out 0.9s infinite; }
+    .cp-zzz-1 { animation: cpZzz 2.6s ease-out infinite; }
+    .cp-zzz-2 { animation: cpZzz 2.6s ease-out 1.1s infinite; }
+
+    @keyframes cpBlinkA { 0%, 84% { opacity: 1; } 84.1%, 100% { opacity: 0; } }
+    @keyframes cpBlinkB { 0%, 84% { opacity: 0; } 84.1%, 100% { opacity: 1; } }
+    @keyframes cpBounce { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-3.5px); } }
+    @keyframes cpBounceFast { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-6.5px); } }
+    @keyframes cpBreathe { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-1.5px); } }
+    @keyframes cpSway { 0%, 100% { transform: rotate(-1.2deg); } 50% { transform: rotate(1.2deg); } }
+    @keyframes cpShadow { 0%, 100% { transform: scaleX(1); opacity: 0.24; } 50% { transform: scaleX(0.88); opacity: 0.16; } }
+    @keyframes cpFloat { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-4px); } }
+    @keyframes cpHeart { 0% { transform: translateY(4px); opacity: 0; } 30% { opacity: 1; } 100% { transform: translateY(-15px); opacity: 0; } }
+    @keyframes cpFlame { 0%, 100% { transform: translateY(0px) scaleY(1); } 50% { transform: translateY(-3px) scaleY(1.08); } }
+    @keyframes cpCloud { 0%, 100% { transform: translateX(0px); } 50% { transform: translateX(8px); } }
+    @keyframes cpTwinkle { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+    @keyframes cpZzz { 0% { transform: translate(0px, 6px); opacity: 0; } 30% { opacity: 1; } 100% { transform: translate(8px, -14px); opacity: 0; } }
+  </style>
+
+  <!-- Outer Card -->
+  <rect x="1" y="1" width="538" height="266" rx="16" fill="#ffffff" stroke="#d0d7de" stroke-width="1.5"/>
+
+  <!-- Left Living Sanctuary -->
+  <g>
+    <g class="cp-pixel">
+    <rect x="16" y="16" width="168" height="180" rx="12" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.5"/>
+    <rect x="28" y="26" width="70" height="42" rx="2" fill="#bae6fd" stroke="#94a3b8" stroke-width="3"/>
+    
+      <g class="cp-cloud">
+        <rect x="34" y="38" width="18" height="6" fill="#ffffff" opacity="0.9"/>
+        <rect x="38" y="34" width="10" height="4" fill="#ffffff" opacity="0.9"/>
+      </g>
+      <g class="cp-cloud-slow">
+        <rect x="68" y="48" width="14" height="5" fill="#ffffff" opacity="0.75"/>
+        <rect x="71" y="45" width="8" height="3" fill="#ffffff" opacity="0.75"/>
+      </g>
+    
+    <rect x="61" y="26" width="3" height="42" fill="#94a3b8"/>
+    <rect x="28" y="46" width="70" height="3" fill="#94a3b8"/>
+
+    <rect x="114" y="28" width="56" height="36" rx="2" fill="#ffffff" stroke="#d0d7de" stroke-width="2"/>
+    <rect x="120" y="34" width="10" height="10" rx="2" fill="#3178c6"/>
+    <rect x="134" y="36" width="28" height="3" fill="#656d76" opacity="0.7"/>
+    <rect x="134" y="42" width="18" height="3" fill="#656d76" opacity="0.45"/>
+    <rect x="120" y="51" width="42" height="5" fill="#3178c6" opacity="0.55"/>
+
+    
+
+    <path d="M17 152 H183 V184 A11 11 0 0 1 172 195 H28 A11 11 0 0 1 17 184 Z" fill="#eaeef2"/>
+    <line x1="17" y1="152" x2="183" y2="152" stroke="#d0d7de" stroke-width="2"/>
+    <rect x="44" y="168" width="112" height="14" rx="4" fill="#e2e8f0" opacity="0.85"/>
+    <rect x="52" y="172" width="96" height="6" rx="2" fill="#3178c6" opacity="0.35"/>
+
+    
+    
+    
+  </g>
+    <ellipse cx="100" cy="175" rx="30" ry="5" fill="#000000" class="cp-shadow"/>
+    <g class="cp-bounce-fast">
+    <!-- Soft Aura Ring -->
+    <circle cx="100" cy="112" r="42" fill="none" stroke="#a855f7" stroke-width="1.5" stroke-dasharray="5 5" opacity="0.45" class="cp-twinkle-a"/>
+
+    <!-- Flowing Twin-Tails / Back Hair -->
+    <g class="cp-sway">
+      <path d="M68 88 C52 104 50 138 64 156 C72 146 74 128 76 112 Z" fill="url(#cp-gemini-light-hair)" stroke="#3b0764" stroke-width="1.5"/>
+      <path d="M132 88 C148 104 150 138 136 156 C128 146 126 128 124 112 Z" fill="url(#cp-gemini-light-hair)" stroke="#3b0764" stroke-width="1.5"/>
+      <path d="M72 86 Q100 66 128 86 L126 128 Q100 134 74 128 Z" fill="url(#cp-gemini-light-hair)" stroke="#3b0764" stroke-width="1.4"/>
+    </g>
+
+    <!-- Neck & Stylish Academy / Cyber Jacket -->
+    <rect x="95" y="112" width="10" height="11" rx="4" fill="url(#cp-gemini-light-skin)"/>
+    <!-- Skirt / Lower Silhouette -->
+    <path d="M82 148 L72 174 L128 174 L118 148 Z" fill="#4c1d95" stroke="#3b0764" stroke-width="1.5"/>
+    <path d="M75 168 L125 168" stroke="#60a5fa" stroke-width="2"/>
+    <!-- Upper Jacket -->
+    <path d="M79 122 Q100 116 121 122 L126 152 Q100 156 74 152 Z" fill="#eef2ff" stroke="#3b0764" stroke-width="1.5"/>
+    <path d="M86 120 L100 135 L114 120" fill="#4c1d95" stroke="#3b0764" stroke-width="1.3"/>
+    <!-- Cute Ribbon Bow -->
+    <path d="M100 133 L91 128 L91 138 Z M100 133 L109 128 L109 138 Z" fill="#c084fc" stroke="#3b0764" stroke-width="1.1"/>
+    <circle cx="100" cy="133" r="2.6" fill="#60a5fa"/>
+    <!-- Hands -->
+    <circle cx="74" cy="150" r="4.8" fill="url(#cp-gemini-light-skin)" stroke="#3b0764" stroke-width="1.2"/>
+    <circle cx="126" cy="150" r="4.8" fill="url(#cp-gemini-light-skin)" stroke="#3b0764" stroke-width="1.2"/>
+
+    <!-- Sculpted Anime Face -->
+    <path d="M76 92 C76 74 124 74 124 92 C124 108 112 117 100 118 C88 117 76 108 76 92 Z"
+          fill="url(#cp-gemini-light-skin)" stroke="#3b0764" stroke-width="1.3"/>
+
+    <!-- Eyes, Blush & Mouth -->
+    
+    <g class="cp-frame-a">
+      <!-- Sclera -->
+      <ellipse cx="89" cy="97" rx="7" ry="7.3999999999999995" fill="#ffffff"/>
+      <ellipse cx="111" cy="97" rx="7" ry="7.3999999999999995" fill="#ffffff"/>
+      <!-- Jewel Iris -->
+      <ellipse cx="89" cy="97.5" rx="5.3" ry="6.2" fill="url(#cp-gemini-light-eye)"/>
+      <ellipse cx="111" cy="97.5" rx="5.3" ry="6.2" fill="url(#cp-gemini-light-eye)"/>
+      <!-- Pupil -->
+      <ellipse cx="89" cy="97.5" rx="2.552" ry="2.992" fill="#3b0764" opacity="0.82"/>
+      <ellipse cx="111" cy="97.5" rx="2.552" ry="2.992" fill="#3b0764" opacity="0.82"/>
+      <!-- Lower luminous rim -->
+      <ellipse cx="89" cy="100.264" rx="3.19" ry="1.6" fill="#f472b6" opacity="0.75"/>
+      <ellipse cx="111" cy="100.264" rx="3.19" ry="1.6" fill="#f472b6" opacity="0.75"/>
+      <!-- Highlights / Stars -->
+      <path d="M89 93.8 L90.2 96.2 L92.5 97 L90.2 97.8 L89 100.2 L87.8 97.8 L85.5 97 L87.8 96.2 Z" fill="#fef08a"/>
+       <path d="M111 93.8 L112.2 96.2 L114.5 97 L112.2 97.8 L111 100.2 L109.8 97.8 L107.5 97 L109.8 96.2 Z" fill="#fef08a"/>
+      <!-- Upper Eyelashes -->
+      <path d="M81.7 96 Q89 88.2 95.8 96" fill="none" stroke="#3b0764" stroke-width="2.3" stroke-linecap="round"/>
+      <path d="M104.2 96 Q111 88.2 118.3 96" fill="none" stroke="#3b0764" stroke-width="2.3" stroke-linecap="round"/>
+    </g>
+    <g class="cp-frame-b">
+      <path d="M83.2 98 Q89 101 94.8 98" fill="none" stroke="#3b0764" stroke-width="2.2" stroke-linecap="round"/>
+      <path d="M105.2 98 Q111 101 116.8 98" fill="none" stroke="#3b0764" stroke-width="2.2" stroke-linecap="round"/>
+    </g>
+  
+    
+    <ellipse cx="85" cy="104" rx="5.2" ry="2.6" fill="#fb7185" opacity="0.4"/>
+    <ellipse cx="115" cy="104" rx="5.2" ry="2.6" fill="#fb7185" opacity="0.4"/>
+    <path d="M96.5 109 Q100 112.8 103.5 109" fill="none" stroke="#9f1239" stroke-width="1.6" stroke-linecap="round"/>
+  
+
+    <!-- Layered Anime Bangs + Side Locks -->
+    <path d="M73 96 C73 69 127 69 127 96 C122 85 117 95 112 83 C106 94 101 82 95 94 C89 83 84 95 79 86 Z"
+          fill="url(#cp-gemini-light-hair)" stroke="#3b0764" stroke-width="1.3" stroke-linejoin="round"/>
+    <path d="M74 92 Q70 112 77 124 Q81 112 79 96 Z" fill="url(#cp-gemini-light-hair)" stroke="#3b0764" stroke-width="1.2"/>
+    <path d="M126 92 Q130 112 123 124 Q119 112 121 96 Z" fill="url(#cp-gemini-light-hair)" stroke="#3b0764" stroke-width="1.2"/>
+    <!-- Glossy Halo Hair Highlight -->
+    <path d="M82 80 Q100 72 118 80" fill="none" stroke="#c4b5fd" stroke-width="2.6" stroke-linecap="round" opacity="0.8"/>
+
+    <!-- Hairpin & Floating Signature Motif -->
+    <g class="cp-float-slow"><g transform="translate(134, 72) scale(0.92)">
+      <path d="M0 -12 Q1.5 -1.5 12 0 Q1.5 1.5 0 12 Q-1.5 1.5 -12 0 Q-1.5 -1.5 0 -12 Z" fill="url(#cp-gem-grad)" stroke="#fff" stroke-width="0.9"/>
+      <path d="M12 -10 Q13 -6 17 -5 Q13 -4 12 0 Q11 -4 7 -5 Q11 -6 12 -10 Z" fill="#c4b5fd" opacity="0.95"/>
+    </g></g>
+  </g>
+    <g class="cp-pixel">
+      <g class="cp-flame" transform="translate(26, 126)"><rect x="9" y="0" width="3" height="3" fill="#ef4444"/><rect x="6" y="3" width="3" height="3" fill="#ef4444"/><rect x="9" y="3" width="3" height="3" fill="#f97316"/><rect x="12" y="3" width="3" height="3" fill="#ef4444"/><rect x="3" y="6" width="3" height="3" fill="#ef4444"/><rect x="6" y="6" width="9" height="3" fill="#f97316"/><rect x="15" y="6" width="3" height="3" fill="#ef4444"/><rect x="0" y="9" width="3" height="3" fill="#ef4444"/><rect x="3" y="9" width="6" height="3" fill="#f97316"/><rect x="9" y="9" width="3" height="3" fill="#fde047"/><rect x="12" y="9" width="6" height="3" fill="#f97316"/><rect x="18" y="9" width="3" height="3" fill="#ef4444"/><rect x="0" y="12" width="3" height="3" fill="#ef4444"/><rect x="3" y="12" width="3" height="3" fill="#f97316"/><rect x="6" y="12" width="9" height="3" fill="#fde047"/><rect x="15" y="12" width="3" height="3" fill="#f97316"/><rect x="18" y="12" width="3" height="3" fill="#ef4444"/><rect x="3" y="15" width="3" height="3" fill="#f97316"/><rect x="6" y="15" width="9" height="3" fill="#fde047"/><rect x="15" y="15" width="3" height="3" fill="#f97316"/><rect x="6" y="18" width="9" height="3" fill="#f97316"/></g>
+      <g class="cp-flame-alt" transform="translate(150, 114)"><rect x="9" y="0" width="3" height="3" fill="#ef4444"/><rect x="6" y="3" width="3" height="3" fill="#ef4444"/><rect x="9" y="3" width="3" height="3" fill="#f97316"/><rect x="12" y="3" width="3" height="3" fill="#ef4444"/><rect x="3" y="6" width="3" height="3" fill="#ef4444"/><rect x="6" y="6" width="9" height="3" fill="#f97316"/><rect x="15" y="6" width="3" height="3" fill="#ef4444"/><rect x="0" y="9" width="3" height="3" fill="#ef4444"/><rect x="3" y="9" width="6" height="3" fill="#f97316"/><rect x="9" y="9" width="3" height="3" fill="#fde047"/><rect x="12" y="9" width="6" height="3" fill="#f97316"/><rect x="18" y="9" width="3" height="3" fill="#ef4444"/><rect x="0" y="12" width="3" height="3" fill="#ef4444"/><rect x="3" y="12" width="3" height="3" fill="#f97316"/><rect x="6" y="12" width="9" height="3" fill="#fde047"/><rect x="15" y="12" width="3" height="3" fill="#f97316"/><rect x="18" y="12" width="3" height="3" fill="#ef4444"/><rect x="3" y="15" width="3" height="3" fill="#f97316"/><rect x="6" y="15" width="9" height="3" fill="#fde047"/><rect x="15" y="15" width="3" height="3" fill="#f97316"/><rect x="6" y="18" width="9" height="3" fill="#f97316"/></g>
+    </g>
+  </g>
+
+  <!-- Right Developer & Companion HUD -->
+  <g font-family="'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, 'PingFang SC', 'Microsoft YaHei', monospace">
+    <text x="200" y="36" font-size="16" font-weight="700" fill="#1f2328">Gemini 娘 · 星辉</text>
+    <text x="200" y="54" font-size="12" fill="#656d76">@starlight-dev · 类型架构师</text>
+
+    <rect x="404" y="19" width="120" height="24" rx="12" fill="#d1fae5" stroke="#059669" stroke-width="1.2"/>
+    <text x="464" y="35" text-anchor="middle" font-size="12" font-weight="700" fill="#065f46">LV.16 少女</text>
+
+    <rect x="200" y="64" width="324" height="26" rx="8" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1"/>
+    <text x="210" y="81" font-size="12" fill="#1f2328">✨ 双子星辉只为你闪烁，快喂我！</text>
+
+    <text x="200" y="106" font-size="12" font-weight="600" fill="#656d76">亲密活力 100% · 14天</text>
+    <rect x="200" y="112" width="156" height="9" rx="4.5" fill="#eaeef2"/>
+    <rect x="200" y="112" width="156" height="9" rx="4.5" fill="#1a7f37"/>
+
+    <text x="368" y="106" font-size="12" font-weight="600" fill="#656d76">EXP 720/1000</text>
+    <rect x="368" y="112" width="156" height="9" rx="4.5" fill="#eaeef2"/>
+    <rect x="368" y="112" width="112" height="9" rx="4.5" fill="#8250df"/>
+
+    
+    <text x="200" y="142" font-size="12" font-weight="600" fill="#656d76">技术栈基因</text>
+    <text x="524" y="142" text-anchor="end" font-size="12" fill="#656d76">TypeScript 58% · Go 26% · Rust 16%</text>
+    <rect x="200" y="148" width="324" height="8" rx="4" fill="#eaeef2"/>
+    <rect x="200" y="148" width="186" height="8" rx="3" fill="#3178c6"/><rect x="388" y="148" width="82" height="8" rx="3" fill="#00ADD8"/><rect x="472" y="148" width="52" height="8" rx="3" fill="#dea584"/>
+  
+
+    <g transform="translate(200, 170)">
+      <rect x="0" y="0" width="76" height="24" rx="6" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1"/>
+      <text x="38" y="16" text-anchor="middle" font-size="12" font-weight="600" fill="#1f2328">★ 165</text>
+
+      <rect x="82" y="0" width="76" height="24" rx="6" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1"/>
+      <text x="120" y="16" text-anchor="middle" font-size="12" font-weight="600" fill="#1f2328">🍰 613</text>
+
+      <rect x="164" y="0" width="77" height="24" rx="6" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1"/>
+      <text x="202.5" y="16" text-anchor="middle" font-size="12" font-weight="600" fill="#1f2328">PR 26</text>
+
+      <rect x="247" y="0" width="77" height="24" rx="6" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1"/>
+      <text x="285.5" y="16" text-anchor="middle" font-size="12" font-weight="600" fill="#1f2328">年 740</text>
+    </g>
+
+    
+    <rect x="16" y="208" width="508" height="44" rx="11" fill="#f6f8fa" stroke="#d0d7de" stroke-width="1.2"/>
+    <text x="28" y="234" font-size="12" font-weight="700" fill="#1f2328">🏆 成就 6/6</text>
+    
+        <g transform="translate(122, 217)">
+          <rect x="0" y="0" width="93" height="26" rx="7" fill="#fef9c3" stroke="#ca8a04" stroke-width="1.2"/>
+          <text x="46.5" y="17" text-anchor="middle" font-size="12" font-weight="700" fill="#854d0e">⭐ 百星开源</text>
+        </g>
+      
+        <g transform="translate(221, 217)">
+          <rect x="0" y="0" width="93" height="26" rx="7" fill="#fef9c3" stroke="#ca8a04" stroke-width="1.2"/>
+          <text x="46.5" y="17" text-anchor="middle" font-size="12" font-weight="700" fill="#854d0e">🔥 月度连击</text>
+        </g>
+      
+        <g transform="translate(320, 217)">
+          <rect x="0" y="0" width="93" height="26" rx="7" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.2"/>
+          <text x="46.5" y="17" text-anchor="middle" font-size="12" font-weight="700" fill="#0369a1">⚡ 高产输出</text>
+        </g>
+      
+        <g transform="translate(419, 217)">
+          <rect x="0" y="0" width="93" height="26" rx="7" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.2"/>
+          <text x="46.5" y="17" text-anchor="middle" font-size="12" font-weight="700" fill="#0369a1">🔀 协作主力</text>
+        </g>
+      
+  
+  </g>
+</svg>

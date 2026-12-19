@@ -8,6 +8,7 @@
     "commitpet": "src/cli.js"
   },
   "scripts": {
+    "build:docs": "node scripts/build-docs.js",
     "demo": "node src/cli.js --demo",
     "test": "node --test test/*.test.js"
   },

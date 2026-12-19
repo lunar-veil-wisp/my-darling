@@ -10,9 +10,9 @@ inputs:
     description: 'GitHub username (defaults to repository owner)'
     required: false
   pet:
-    description: 'Pet species: cat | capybara | bonsai'
+    description: 'Character ID: deepseek | zhipu | gpt | gemini | claude | cat | capybara | bonsai'
     required: false
-    default: 'cat'
+    default: 'deepseek'
   theme:
     description: 'Color theme: auto (generates both dark & light) | dark | light | gameboy | sakura'
     required: false

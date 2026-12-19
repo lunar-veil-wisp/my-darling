@@ -418,26 +418,26 @@ const AI_CHARACTERS = {
   gpt: {
     id: 'gpt',
     series: 'ai',
-    name: { zh: 'GPT 娘 · 翡芽', en: 'GPT-chan' },
+    name: { zh: 'GPT 娘 · 银龙姬', en: 'GPT-chan' },
     shortName: { zh: 'GPT 娘', en: 'GPT' },
     favoriteFood: 'matcha-souffle',
     stageNames: {
-      baby: { zh: '绿芽奶团宝宝', en: 'Mint Sprout' },
-      teen: { zh: '翡翠灵感少女', en: 'Emerald Spark' },
-      queen: { zh: '圣翠赛博御姐', en: 'Emerald Sovereign' },
+      baby: { zh: '银龙奶团宝宝', en: 'Dragon Baby' },
+      teen: { zh: '龙翼白纱少女', en: 'Dragon Maiden' },
+      queen: { zh: '圣银龙姬御姐', en: 'Silver Dragon Queen' },
     },
     colors: {
-      hairMain: '#10b981',
-      hairDeep: '#065f46',
-      hairLight: '#a7f3d0',
-      hairAccent: '#34d399',
-      eyeTop: '#047857',
-      eyeBot: '#6ee7b7',
-      outfitMain: '#059669',
-      outfitLight: '#f0fdf4',
-      outfitTrim: '#fbbf24',
-      ribbon: '#34d399',
-      aura: '#10b981',
+      hairMain: '#c4b5fd',
+      hairDeep: '#4c1d95',
+      hairLight: '#f5f3ff',
+      hairAccent: '#a78bfa',
+      eyeTop: '#7c3aed',
+      eyeBot: '#ddd6fe',
+      outfitMain: '#8b5cf6',
+      outfitLight: '#ffffff',
+      outfitTrim: '#c4b5fd',
+      ribbon: '#a78bfa',
+      aura: '#c4b5fd',
       motif: 'hex',
     },
   },
@@ -1544,12 +1544,12 @@ function evaluatePetState(stats, options = {}) {
 
 // --- src/core/renderer.js ---
 /**
- * CommitPet v0.3 Animated SVG Card Renderer (540x268).
- * Supports both:
- *  - High-craft 3-stage AI Anime Companions: deepseek | zhipu | gpt | gemini | claude
- *    (Baby Lv.1-9 -> Teen Lv.10-24 -> Queen/御姐 Lv.25+)
- *  - Classic Pixel Pets: cat | capybara | bonsai
- * Plus Food Pantry Quota display, 6-tier room props, Tech DNA bar & 6-slot Achievement Case.
+ * CommitPet v0.4 Break-Out Fairy & High-Craft Anime Sprite SVG Renderer (560x300).
+ * - Stage 1 (Baby, Lv.1–9): Stays cozy inside her sanctuary card box.
+ * - Stage 2 (Teen, Lv.10–24) & Stage 3 (Queen 御姐, Lv.25+):
+ *   BREAKS OUT OF THE CARD BORDER like a floating anime fairy with shimmering aura!
+ * - Supports high-definition transparent PNG sprites (base64 for GitHub README, URL for Web)
+ *   with seamless fallback to vector anime rendering & classic pixel pets.
  */
 
 
@@ -1590,127 +1590,91 @@ function moodToExpression(moodId, explicit) {
   return 'normal';
 }
 
-function renderRoomScene(theme, state, langColor, isAnime) {
+function renderRoomScene(theme, state, langColor, isAnime, isBreakout) {
   const isNight = state.mood.id === 'night-owl' || state.mood.id === 'sleeping';
   const skyFill = isNight ? theme.windowNightSky : theme.windowDaySky;
   const lv = state.level;
 
   const hasLaptop = lv >= 5 && !isAnime;
   const hasPlant = lv >= 12 && !isAnime;
-  const hasTrophy = lv >= 20;
-  const hasMythicAura = lv >= 50;
+  const hasTrophy = lv >= 20 && !isBreakout;
 
   const windowDetails = isNight
     ? `
-      <rect x="36" y="32" width="4" height="4" fill="${theme.starColor}" class="cp-twinkle-a"/>
-      <rect x="68" y="40" width="4" height="4" fill="${theme.starColor}" class="cp-twinkle-b"/>
-      <rect x="52" y="52" width="3" height="3" fill="${theme.starColor}" class="cp-twinkle-a"/>
-      <rect x="82" y="30" width="8" height="12" fill="${theme.starColor}"/>
-      <rect x="78" y="34" width="4" height="4" fill="${theme.starColor}"/>
-      <rect x="84" y="32" width="6" height="8" fill="${skyFill}"/>
+      <rect x="46" y="60" width="4" height="4" fill="${theme.starColor}" class="cp-twinkle-a"/>
+      <rect x="78" y="68" width="4" height="4" fill="${theme.starColor}" class="cp-twinkle-b"/>
+      <rect x="62" y="80" width="3" height="3" fill="${theme.starColor}" class="cp-twinkle-a"/>
+      <rect x="92" y="58" width="8" height="12" fill="${theme.starColor}"/>
+      <rect x="88" y="62" width="4" height="4" fill="${theme.starColor}"/>
+      <rect x="94" y="60" width="6" height="8" fill="${skyFill}"/>
     `
     : `
       <g class="cp-cloud">
-        <rect x="34" y="38" width="18" height="6" fill="${theme.cloudColor}" opacity="0.9"/>
-        <rect x="38" y="34" width="10" height="4" fill="${theme.cloudColor}" opacity="0.9"/>
+        <rect x="44" y="66" width="18" height="6" fill="${theme.cloudColor}" opacity="0.9"/>
+        <rect x="48" y="62" width="10" height="4" fill="${theme.cloudColor}" opacity="0.9"/>
       </g>
       <g class="cp-cloud-slow">
-        <rect x="68" y="48" width="14" height="5" fill="${theme.cloudColor}" opacity="0.75"/>
-        <rect x="71" y="45" width="8" height="3" fill="${theme.cloudColor}" opacity="0.75"/>
+        <rect x="78" y="76" width="14" height="5" fill="${theme.cloudColor}" opacity="0.75"/>
+        <rect x="81" y="73" width="8" height="3" fill="${theme.cloudColor}" opacity="0.75"/>
       </g>
     `;
 
   const matColor = theme.isDark ? '#1f2937' : '#e2e8f0';
-
   const plantMarkup = hasPlant
-    ? `<g transform="translate(24, 134)">${renderPixelGrid(PROPS.miniPlant.grid, PROPS.miniPlant.palette, { pixelSize: 3 })}</g>`
+    ? `<g transform="translate(34, 162)">${renderPixelGrid(PROPS.miniPlant.grid, PROPS.miniPlant.palette, { pixelSize: 3 })}</g>`
     : '';
   const laptopMarkup = hasLaptop
-    ? `<g transform="translate(136, 136)">${renderPixelGrid(PROPS.laptop.grid, { ...PROPS.laptop.palette, C: langColor }, { pixelSize: 3 })}</g>`
+    ? `<g transform="translate(146, 164)">${renderPixelGrid(PROPS.laptop.grid, { ...PROPS.laptop.palette, C: langColor }, { pixelSize: 3 })}</g>`
     : '';
   const trophyMarkup = hasTrophy
-    ? `<g transform="translate(24, 74)">
+    ? `<g transform="translate(34, 102)">
          <rect x="-4" y="21" width="30" height="3" fill="${theme.windowFrame}"/>
          <g class="cp-twinkle-b">${renderPixelGrid(PROPS.trophy.grid, PROPS.trophy.palette, { pixelSize: 3 })}</g>
        </g>`
     : '';
-  const mythicAura = hasMythicAura
-    ? `<circle cx="100" cy="124" r="52" fill="none" stroke="#facc15" stroke-width="2" stroke-dasharray="6 6" opacity="0.55" class="cp-twinkle-a"/>
-       <circle cx="100" cy="124" r="42" fill="#facc15" opacity="0.07"/>`
+
+  const fairyGlow = isBreakout
+    ? `<circle cx="110" cy="128" r="66" fill="${langColor}" opacity="0.1"/>
+       <circle cx="110" cy="128" r="56" fill="none" stroke="${theme.accent}" stroke-width="1.4" stroke-dasharray="6 6" opacity="0.45" class="cp-twinkle-a"/>`
     : '';
 
   return `
-    <rect x="16" y="16" width="168" height="180" rx="12" fill="${theme.stageBg}" stroke="${theme.stageBorder}" stroke-width="1.5"/>
-    <rect x="28" y="26" width="70" height="42" rx="2" fill="${skyFill}" stroke="${theme.windowFrame}" stroke-width="3"/>
+    <rect x="26" y="44" width="168" height="180" rx="12" fill="${theme.stageBg}" stroke="${theme.stageBorder}" stroke-width="1.5"/>
+    <rect x="38" y="54" width="70" height="42" rx="2" fill="${skyFill}" stroke="${theme.windowFrame}" stroke-width="3"/>
     ${windowDetails}
-    <rect x="61" y="26" width="3" height="42" fill="${theme.windowFrame}"/>
-    <rect x="28" y="46" width="70" height="3" fill="${theme.windowFrame}"/>
+    <rect x="71" y="54" width="3" height="42" fill="${theme.windowFrame}"/>
+    <rect x="38" y="74" width="70" height="3" fill="${theme.windowFrame}"/>
 
-    <rect x="114" y="28" width="56" height="36" rx="2" fill="${theme.cardBg}" stroke="${theme.stageBorder}" stroke-width="2"/>
-    <rect x="120" y="34" width="10" height="10" rx="2" fill="${langColor}"/>
-    <rect x="134" y="36" width="28" height="3" fill="${theme.textSecondary}" opacity="0.7"/>
-    <rect x="134" y="42" width="18" height="3" fill="${theme.textSecondary}" opacity="0.45"/>
-    <rect x="120" y="51" width="42" height="5" fill="${langColor}" opacity="0.55"/>
+    <rect x="124" y="56" width="56" height="36" rx="2" fill="${theme.cardBg}" stroke="${theme.stageBorder}" stroke-width="2"/>
+    <rect x="130" y="62" width="10" height="10" rx="2" fill="${langColor}"/>
+    <rect x="144" y="64" width="28" height="3" fill="${theme.textSecondary}" opacity="0.7"/>
+    <rect x="144" y="70" width="18" height="3" fill="${theme.textSecondary}" opacity="0.45"/>
+    <rect x="130" y="79" width="42" height="5" fill="${langColor}" opacity="0.55"/>
 
     ${trophyMarkup}
 
-    <path d="M17 152 H183 V184 A11 11 0 0 1 172 195 H28 A11 11 0 0 1 17 184 Z" fill="${theme.floorBg}"/>
-    <line x1="17" y1="152" x2="183" y2="152" stroke="${theme.floorLine}" stroke-width="2"/>
-    <rect x="44" y="168" width="112" height="14" rx="4" fill="${matColor}" opacity="0.85"/>
-    <rect x="52" y="172" width="96" height="6" rx="2" fill="${langColor}" opacity="0.35"/>
+    <path d="M27 180 H193 V212 A11 11 0 0 1 182 223 H38 A11 11 0 0 1 27 212 Z" fill="${theme.floorBg}"/>
+    <line x1="27" y1="180" x2="193" y2="180" stroke="${theme.floorLine}" stroke-width="2"/>
+    <rect x="54" y="196" width="112" height="14" rx="4" fill="${matColor}" opacity="0.85"/>
+    <rect x="62" y="200" width="96" height="6" rx="2" fill="${langColor}" opacity="0.35"/>
 
-    ${mythicAura}
+    ${fairyGlow}
     ${plantMarkup}
     ${laptopMarkup}
   `;
 }
 
-function renderMoodEffects(state, theme, petId, isAnime) {
-  const parts = [];
-  const moodId = state.mood.id;
-
-  if (state.level >= 30 && !isAnime) {
-    parts.push(`
-      <g class="cp-float-slow" transform="translate(83, 74)">
-        ${renderPixelGrid(PROPS.crown.grid, PROPS.crown.palette, { pixelSize: 3 })}
-      </g>
-    `);
-  }
-
-  if (moodId === 'streak') {
-    parts.push(`
-      <g class="cp-flame" transform="translate(26, 126)">${renderPixelGrid(PROPS.flame.grid, PROPS.flame.palette, { pixelSize: 3 })}</g>
-      <g class="cp-flame-alt" transform="translate(150, 114)">${renderPixelGrid(PROPS.flame.grid, PROPS.flame.palette, { pixelSize: 3 })}</g>
-    `);
-  } else if (moodId === 'night-owl') {
-    parts.push(`
-      <g class="cp-float-slow" transform="translate(26, 140)">${renderPixelGrid(PROPS.coffee.grid, PROPS.coffee.palette, { pixelSize: 3 })}</g>
-    `);
-  } else if (moodId === 'happy' || state.expression === 'shy' || state.expression === 'eating') {
-    parts.push(`
-      <g class="cp-heart" transform="translate(142, 82)">${renderPixelGrid(PROPS.heart.grid, PROPS.heart.palette, { pixelSize: 3 })}</g>
-      <g class="cp-heart-alt" transform="translate(36, 98)">${renderPixelGrid(PROPS.heart.grid, PROPS.heart.palette, { pixelSize: 2.5 })}</g>
-    `);
-  } else if (moodId === 'sleeping') {
-    parts.push(`
-      <text x="142" y="100" font-family="${FONT_STACK}" font-size="14" font-weight="700" fill="${theme.accent}" class="cp-zzz-1">Z</text>
-      <text x="154" y="88" font-family="${FONT_STACK}" font-size="12" font-weight="700" fill="${theme.accent}" class="cp-zzz-2">z</text>
-    `);
-  } else if (moodId === 'hungry') {
-    parts.push(`
-      <g class="cp-float-slow">
-        <rect x="116" y="72" width="60" height="22" rx="6" fill="${theme.cardBg}" stroke="${theme.hpLow}" stroke-width="1.5"/>
-        <text x="146" y="87" text-anchor="middle" font-family="${FONT_STACK}" font-size="12" font-weight="700" fill="${theme.hpLow}">投喂!</text>
-      </g>
-    `);
-  } else if (moodId === 'weekend' && !isAnime) {
-    const shadesY = petId === 'bonsai' ? 155 : 121;
-    parts.push(`
-      <g class="cp-bounce" transform="translate(82, ${shadesY})">${renderPixelGrid(PROPS.shades.grid, PROPS.shades.palette, { pixelSize: 3 })}</g>
-    `);
-  }
-
-  return parts.join('\n');
+function renderFairySparkles(accentColor) {
+  return `
+    <g class="cp-twinkle-a">
+      <path d="M36 42 L38 48 L44 50 L38 52 L36 58 L34 52 L28 50 L34 48 Z" fill="#fef08a"/>
+    </g>
+    <g class="cp-twinkle-b">
+      <path d="M184 26 L186 31 L191 33 L186 35 L184 40 L182 35 L177 33 L182 31 Z" fill="${accentColor}"/>
+    </g>
+    <circle cx="28" cy="116" r="2.8" fill="#fbcfe8" class="cp-float-slow"/>
+    <circle cx="192" cy="96" r="2.4" fill="#93c5fd" class="cp-float-slow"/>
+  `;
 }
 
 function renderTechDna(state, theme, lang) {
@@ -1726,7 +1690,7 @@ function renderTechDna(state, theme, lang) {
       : Math.max(12, Math.round((item.percent / 100) * totalWidth));
     const fill = getLanguageColor(item.name);
     segments.push(
-      `<rect x="${200 + cursor}" y="148" width="${Math.max(2, segW - (isLast ? 0 : 2))}" height="8" rx="3" fill="${fill}"/>`
+      `<rect x="${210 + cursor}" y="176" width="${Math.max(2, segW - (isLast ? 0 : 2))}" height="8" rx="3" fill="${fill}"/>`
     );
     cursor += segW;
   });
@@ -1735,9 +1699,9 @@ function renderTechDna(state, theme, lang) {
   const label = lang === 'zh' ? '技术栈基因' : 'Tech DNA';
 
   return `
-    <text x="200" y="142" font-size="12" font-weight="600" fill="${theme.textSecondary}">${escapeXml(label)}</text>
-    <text x="524" y="142" text-anchor="end" font-size="12" fill="${theme.textSecondary}">${escapeXml(summary.slice(0, 34))}</text>
-    <rect x="200" y="148" width="${totalWidth}" height="8" rx="4" fill="${theme.barTrack}"/>
+    <text x="210" y="170" font-size="12" font-weight="600" fill="${theme.textSecondary}">${escapeXml(label)}</text>
+    <text x="534" y="170" text-anchor="end" font-size="12" fill="${theme.textSecondary}">${escapeXml(summary.slice(0, 34))}</text>
+    <rect x="210" y="176" width="${totalWidth}" height="8" rx="4" fill="${theme.barTrack}"/>
     ${segments.join('')}
   `;
 }
@@ -1749,11 +1713,11 @@ function renderAchievementCase(state, theme, lang) {
 
   const pills = displayBadges
     .map((badge, idx) => {
-      const bx = 122 + idx * 99;
+      const bx = 132 + idx * 99;
       const colors = getTierColors(badge.rarity, theme);
       const dash = badge.unlocked ? '' : ' stroke-dasharray="3 2"';
       return `
-        <g transform="translate(${bx}, 217)">
+        <g transform="translate(${bx}, 245)">
           <rect x="0" y="0" width="93" height="26" rx="7" fill="${colors.bg}" stroke="${colors.border}" stroke-width="1.2"${dash}/>
           <text x="46.5" y="17" text-anchor="middle" font-size="12" font-weight="${badge.unlocked ? '700' : '500'}" fill="${colors.text}">${escapeXml(badge.icon)} ${escapeXml(badge.label[lang])}</text>
         </g>
@@ -1762,18 +1726,24 @@ function renderAchievementCase(state, theme, lang) {
     .join('');
 
   return `
-    <rect x="16" y="208" width="508" height="44" rx="11" fill="${theme.pillBg}" stroke="${theme.pillBorder}" stroke-width="1.2"/>
-    <text x="28" y="234" font-size="12" font-weight="700" fill="${theme.textPrimary}">${escapeXml(titleText)}</text>
+    <rect x="26" y="236" width="508" height="44" rx="11" fill="${theme.pillBg}" stroke="${theme.pillBorder}" stroke-width="1.2"/>
+    <text x="38" y="262" font-size="12" font-weight="700" fill="${theme.textPrimary}">${escapeXml(titleText)}</text>
     ${pills}
   `;
 }
 
 /**
- * Render complete standalone animated SVG card string (v0.3).
+ * Render complete standalone animated SVG card string (v0.4 — 560x300 break-out canvas).
+ *
+ * @param {object} stats
+ * @param {object} [options]
+ * @param {string} [options.spriteHref] - Pre-resolved transparent PNG Data URI or relative URL.
+ * @param {boolean} [options.detached] - If true (Web Free-Fairy mode), leaves sanctuary room empty with a sparkle note.
  */
 function renderPetSvg(stats, options = {}) {
   const petId = options.pet || 'deepseek';
   const isAnime = Boolean(AI_CHARACTERS[petId]);
+  const aiMeta = AI_CHARACTERS[petId];
   const pixelPet = PETS[petId] || PETS.cat;
   const theme = THEMES[options.theme] || THEMES.dark;
   const lang = options.lang === 'en' ? 'en' : 'zh';
@@ -1784,6 +1754,9 @@ function renderPetSvg(stats, options = {}) {
   });
   const expression = moodToExpression(state.mood.id, options.expression);
   state.expression = expression;
+
+  const form = isAnime ? resolveFormTier(state.level) : 'baby';
+  const isBreakout = isAnime && form !== 'baby';
 
   const foodQuota = computeFoodQuota({
     totalStars: state.totalStars,
@@ -1802,34 +1775,63 @@ function renderPetSvg(stats, options = {}) {
   let displayName = '';
   let stageBadgeText = '';
 
-  const bounceClass =
-    state.mood.id === 'streak'
+  const bounceClass = isBreakout
+    ? 'cp-fairy-hover'
+    : state.mood.id === 'streak'
       ? 'cp-bounce-fast'
       : state.mood.id === 'sleeping'
         ? 'cp-breathe-slow'
         : 'cp-bounce';
 
   if (isAnime) {
-    const rendered = renderAnimeCharacter(petId, state.level, expression, uid);
-    characterDefs = rendered.defs;
-    characterMarkup = `<g class="${bounceClass}">${rendered.markup}</g>`;
-    displayName = options.customName?.trim() || rendered.character.name[lang];
+    displayName = options.customName?.trim() || aiMeta.name[lang];
     const formTag =
-      rendered.form === 'queen'
-        ? lang === 'zh' ? '御姐' : 'Queen'
-        : rendered.form === 'teen'
-          ? lang === 'zh' ? '少女' : 'Teen'
-          : lang === 'zh' ? '宝宝' : 'Baby';
+      form === 'queen'
+        ? lang === 'zh' ? '御姐 · 破框精灵' : 'Queen Fairy'
+        : form === 'teen'
+          ? lang === 'zh' ? '少女 · 破框精灵' : 'Teen Fairy'
+          : lang === 'zh' ? '萌娃宝宝' : 'Baby';
     stageBadgeText = `LV.${state.level} ${formTag}`;
+
+    if (options.detached) {
+      characterMarkup = `
+        <g font-family="${FONT_STACK}">
+          <text x="110" y="138" text-anchor="middle" font-size="22" class="cp-twinkle-a">✨🧚‍♀️</text>
+          <text x="110" y="160" text-anchor="middle" font-size="12" font-weight="600" fill="${theme.accent}">${lang === 'zh' ? '已破框自由飞舞中' : 'Flying freely!'}</text>
+        </g>
+      `;
+    } else if (options.spriteHref) {
+      // High-craft transparent PNG anime illustration!
+      // Baby stays snugly INSIDE the room box; Teen & Queen SOAR ABOVE the top card border!
+      const imgAttrs =
+        form === 'queen'
+          ? 'x="16" y="4" width="188" height="222"'
+          : form === 'teen'
+            ? 'x="22" y="14" width="176" height="210"'
+            : 'x="36" y="68" width="148" height="150"';
+      const sparkleFx = isBreakout ? renderFairySparkles(aiMeta.colors.aura) : '';
+      characterMarkup = `
+        <g class="${bounceClass}">
+          <image href="${escapeXml(options.spriteHref)}" ${imgAttrs} preserveAspectRatio="xMidYMax meet"/>
+        </g>
+        ${sparkleFx}
+      `;
+    } else {
+      // Graceful vector fallback when sprite file is unavailable
+      const rendered = renderAnimeCharacter(petId, state.level, expression, uid);
+      characterDefs = rendered.defs;
+      characterMarkup = `<g transform="translate(10, 28)" class="${bounceClass}">${rendered.markup}</g>`;
+    }
   } else {
     displayName = options.customName?.trim() || pixelPet.name[lang];
     stageBadgeText = `LV.${state.level} ${state.stage.name[lang]}`;
-    const frame0 = renderPixelGrid(pixelPet.frames[0], pixelPet.palette, { pixelSize: 5, offsetX: 60, offsetY: 94 });
-    const frame1 = renderPixelGrid(pixelPet.frames[1], pixelPet.palette, { pixelSize: 5, offsetX: 60, offsetY: 94 });
+    const frame0 = renderPixelGrid(pixelPet.frames[0], pixelPet.palette, { pixelSize: 5, offsetX: 70, offsetY: 122 });
+    const frame1 = renderPixelGrid(pixelPet.frames[1], pixelPet.palette, { pixelSize: 5, offsetX: 70, offsetY: 122 });
     characterMarkup = `<g class="cp-pixel ${bounceClass}"><g class="cp-frame-a">${frame0}</g><g class="cp-frame-b">${frame1}</g></g>`;
   }
 
-  const stageColors = getTierColors(state.stage.tier, theme);
+  const stageTier = isBreakout && form === 'queen' ? 'mythic' : isBreakout ? 'violet' : state.stage.tier;
+  const stageColors = getTierColors(stageTier, theme);
   const subtitle = `@${state.username} · ${state.classTitle[lang]}`;
   const customWhisper = options.whisper?.trim();
   const moodLine = customWhisper || `${state.mood.icon} ${state.mood.label[lang]} · ${state.mood.quote[lang]}`;
@@ -1849,13 +1851,13 @@ function renderPetSvg(stats, options = {}) {
   const chipYear = lang === 'zh' ? `年 ${formatCompact(state.yearlyContributions)}` : `Yr ${formatCompact(state.yearlyContributions)}`;
 
   const outerBorderColor =
-    state.stage.tier === 'mythic'
+    stageTier === 'mythic'
       ? '#f472b6'
-      : state.stage.tier === 'gold'
-        ? '#eab308'
+      : stageTier === 'gold' || stageTier === 'violet'
+        ? '#a78bfa'
         : theme.cardBorder;
 
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="540" height="268" viewBox="0 0 540 268" role="img" aria-label="${escapeXml(displayName)} - CommitPet">
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="560" height="300" viewBox="0 0 560 300" role="img" aria-label="${escapeXml(displayName)} - CommitPet">
   <title>${escapeXml(displayName)} (${escapeXml(subtitle)}) - CommitPet</title>
   <defs>${characterDefs}</defs>
   <style>
@@ -1865,68 +1867,56 @@ function renderPetSvg(stats, options = {}) {
     .cp-bounce { animation: cpBounce 2.2s ease-in-out infinite; }
     .cp-bounce-fast { animation: cpBounceFast 0.8s ease-in-out infinite; }
     .cp-breathe-slow { animation: cpBreathe 3.2s ease-in-out infinite; }
+    .cp-fairy-hover { animation: cpFairyHover 3.0s ease-in-out infinite; transform-origin: 110px 120px; }
     .cp-sway { animation: cpSway 3.6s ease-in-out infinite; transform-origin: 100px 95px; }
-    .cp-shadow { animation: cpShadow 2.2s ease-in-out infinite; transform-origin: 100px 175px; }
+    .cp-shadow { animation: cpShadow 2.4s ease-in-out infinite; transform-origin: 110px 206px; }
     .cp-float-slow { animation: cpFloat 2.4s ease-in-out infinite; }
-    .cp-heart { animation: cpHeart 2.2s ease-out infinite; }
-    .cp-heart-alt { animation: cpHeart 2.2s ease-out 0.9s infinite; }
-    .cp-flame { animation: cpFlame 0.6s ease-in-out infinite; }
-    .cp-flame-alt { animation: cpFlame 0.6s ease-in-out 0.3s infinite; }
     .cp-cloud { animation: cpCloud 9s linear infinite; }
     .cp-cloud-slow { animation: cpCloud 13s linear infinite; }
     .cp-twinkle-a { animation: cpTwinkle 1.8s ease-in-out infinite; }
     .cp-twinkle-b { animation: cpTwinkle 2.4s ease-in-out 0.9s infinite; }
-    .cp-zzz-1 { animation: cpZzz 2.6s ease-out infinite; }
-    .cp-zzz-2 { animation: cpZzz 2.6s ease-out 1.1s infinite; }
 
     @keyframes cpBlinkA { 0%, 84% { opacity: 1; } 84.1%, 100% { opacity: 0; } }
     @keyframes cpBlinkB { 0%, 84% { opacity: 0; } 84.1%, 100% { opacity: 1; } }
-    @keyframes cpBounce { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-3.5px); } }
-    @keyframes cpBounceFast { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-6.5px); } }
+    @keyframes cpBounce { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-4px); } }
+    @keyframes cpBounceFast { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-7px); } }
     @keyframes cpBreathe { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-1.5px); } }
+    @keyframes cpFairyHover { 0%, 100% { transform: translateY(0px) rotate(-0.8deg); } 50% { transform: translateY(-8px) rotate(1.1deg); } }
     @keyframes cpSway { 0%, 100% { transform: rotate(-1.2deg); } 50% { transform: rotate(1.2deg); } }
-    @keyframes cpShadow { 0%, 100% { transform: scaleX(1); opacity: 0.24; } 50% { transform: scaleX(0.88); opacity: 0.16; } }
-    @keyframes cpFloat { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-4px); } }
-    @keyframes cpHeart { 0% { transform: translateY(4px); opacity: 0; } 30% { opacity: 1; } 100% { transform: translateY(-15px); opacity: 0; } }
-    @keyframes cpFlame { 0%, 100% { transform: translateY(0px) scaleY(1); } 50% { transform: translateY(-3px) scaleY(1.08); } }
+    @keyframes cpShadow { 0%, 100% { transform: scaleX(1); opacity: 0.24; } 50% { transform: scaleX(0.82); opacity: 0.14; } }
+    @keyframes cpFloat { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-5px); } }
     @keyframes cpCloud { 0%, 100% { transform: translateX(0px); } 50% { transform: translateX(8px); } }
     @keyframes cpTwinkle { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
-    @keyframes cpZzz { 0% { transform: translate(0px, 6px); opacity: 0; } 30% { opacity: 1; } 100% { transform: translate(8px, -14px); opacity: 0; } }
   </style>
 
-  <!-- Outer Card -->
-  <rect x="1" y="1" width="538" height="266" rx="16" fill="${theme.cardBg}" stroke="${outerBorderColor}" stroke-width="${state.level >= 25 ? '2' : '1.5'}"/>
+  <!-- Outer Card Frame (starts at y=28 so Teen/Queen fairies soar cleanly ABOVE the top border!) -->
+  <rect x="11" y="29" width="538" height="266" rx="16" fill="${theme.cardBg}" stroke="${outerBorderColor}" stroke-width="${isBreakout ? '2' : '1.5'}"/>
 
-  <!-- Left Living Sanctuary -->
-  <g>
-    <g class="cp-pixel">${renderRoomScene(theme, state, langColor, isAnime)}</g>
-    <ellipse cx="100" cy="175" rx="30" ry="5" fill="#000000" class="cp-shadow"/>
-    ${characterMarkup}
-    <g class="cp-pixel">${renderMoodEffects(state, theme, petId, isAnime)}</g>
-  </g>
+  <!-- Left Sanctuary Room Backdrop -->
+  <g class="cp-pixel">${renderRoomScene(theme, state, langColor, isAnime, isBreakout)}</g>
 
   <!-- Right Developer & Companion HUD -->
   <g font-family="${FONT_STACK}">
-    <text x="200" y="36" font-size="16" font-weight="700" fill="${theme.textPrimary}">${escapeXml(displayName)}</text>
-    <text x="200" y="54" font-size="12" fill="${theme.textSecondary}">${escapeXml(subtitle.slice(0, 32))}</text>
+    <text x="210" y="64" font-size="16" font-weight="700" fill="${theme.textPrimary}">${escapeXml(displayName)}</text>
+    <text x="210" y="82" font-size="12" fill="${theme.textSecondary}">${escapeXml(subtitle.slice(0, 32))}</text>
 
-    <rect x="404" y="19" width="120" height="24" rx="12" fill="${stageColors.bg}" stroke="${stageColors.border}" stroke-width="1.2"/>
-    <text x="464" y="35" text-anchor="middle" font-size="12" font-weight="700" fill="${stageColors.text}">${escapeXml(stageBadgeText)}</text>
+    <rect x="400" y="47" width="134" height="24" rx="12" fill="${stageColors.bg}" stroke="${stageColors.border}" stroke-width="1.2"/>
+    <text x="467" y="63" text-anchor="middle" font-size="12" font-weight="700" fill="${stageColors.text}">${escapeXml(stageBadgeText)}</text>
 
-    <rect x="200" y="64" width="324" height="26" rx="8" fill="${theme.pillBg}" stroke="${theme.pillBorder}" stroke-width="1"/>
-    <text x="210" y="81" font-size="12" fill="${theme.textPrimary}">${escapeXml(moodLine.slice(0, 26))}</text>
+    <rect x="210" y="92" width="324" height="26" rx="8" fill="${theme.pillBg}" stroke="${theme.pillBorder}" stroke-width="1"/>
+    <text x="220" y="109" font-size="12" fill="${theme.textPrimary}">${escapeXml(moodLine.slice(0, 26))}</text>
 
-    <text x="200" y="106" font-size="12" font-weight="600" fill="${theme.textSecondary}">${escapeXml(hpLabel)}</text>
-    <rect x="200" y="112" width="${halfBarW}" height="9" rx="4.5" fill="${theme.barTrack}"/>
-    <rect x="200" y="112" width="${hpFillW}" height="9" rx="4.5" fill="${hpColor}"/>
+    <text x="210" y="134" font-size="12" font-weight="600" fill="${theme.textSecondary}">${escapeXml(hpLabel)}</text>
+    <rect x="210" y="140" width="${halfBarW}" height="9" rx="4.5" fill="${theme.barTrack}"/>
+    <rect x="210" y="140" width="${hpFillW}" height="9" rx="4.5" fill="${hpColor}"/>
 
-    <text x="368" y="106" font-size="12" font-weight="600" fill="${theme.textSecondary}">${escapeXml(expLabel)}</text>
-    <rect x="368" y="112" width="${halfBarW}" height="9" rx="4.5" fill="${theme.barTrack}"/>
-    <rect x="368" y="112" width="${expFillW}" height="9" rx="4.5" fill="${theme.expFill}"/>
+    <text x="378" y="134" font-size="12" font-weight="600" fill="${theme.textSecondary}">${escapeXml(expLabel)}</text>
+    <rect x="378" y="140" width="${halfBarW}" height="9" rx="4.5" fill="${theme.barTrack}"/>
+    <rect x="378" y="140" width="${expFillW}" height="9" rx="4.5" fill="${theme.expFill}"/>
 
     ${renderTechDna(state, theme, lang)}
 
-    <g transform="translate(200, 170)">
+    <g transform="translate(210, 198)">
       <rect x="0" y="0" width="76" height="24" rx="6" fill="${theme.pillBg}" stroke="${theme.pillBorder}" stroke-width="1"/>
       <text x="38" y="16" text-anchor="middle" font-size="12" font-weight="600" fill="${theme.textPrimary}">${escapeXml(chipStar)}</text>
 
@@ -1941,6 +1931,12 @@ function renderPetSvg(stats, options = {}) {
     </g>
 
     ${renderAchievementCase(state, theme, lang)}
+  </g>
+
+  <!-- Character Foreground Layer (drawn LAST so Teen/Queen soar freely OVER card borders!) -->
+  <g>
+    ${options.detached ? '' : '<ellipse cx="110" cy="206" rx="34" ry="5.5" fill="#000000" class="cp-shadow"/>'}
+    ${characterMarkup}
   </g>
 </svg>
 `;

@@ -8,6 +8,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fetchGitHubStats } from './github.js';
 import { renderPetSvg } from './core/renderer.js';
+import { AI_CHARACTERS, resolveFormTier } from './core/anime.js';
+import { evaluatePetState } from './core/engine.js';
+import { loadSpriteDataUri } from './sprites.js';
 
 function getInput(name, fallback = '') {
   const key = `INPUT_${name.replace(/ /g, '_').toUpperCase()}`;
@@ -34,7 +37,11 @@ async function run() {
 
   fs.mkdirSync(outputDir, { recursive: true });
 
-  const baseOptions = { pet, lang, customName, moodOverride };
+  const evaluated = evaluatePetState(stats, { moodOverride });
+  const spriteHref = AI_CHARACTERS[pet]
+    ? loadSpriteDataUri(pet, resolveFormTier(evaluated.level))
+    : undefined;
+  const baseOptions = { pet, lang, customName, moodOverride, spriteHref };
 
   if (theme === 'auto') {
     const darkPath = path.join(outputDir, 'commitpet-dark.svg');

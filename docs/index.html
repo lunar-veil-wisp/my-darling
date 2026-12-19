@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CommitPet Sanctuary v0.3 — AI 拟人萌宠互动投喂小屋</title>
+  <title>CommitPet Sanctuary v0.4 — AI 精灵破框互动投喂小屋</title>
   <style>
     :root {
-      --bg: #090d16;
+      --bg: #080c15;
       --panel: #121826;
       --panel-2: #182133;
       --border: #26334a;
@@ -15,8 +15,7 @@
       --accent: #38bdf8;
       --pink: #f472b6;
       --gold: #facc15;
-      --green: #34d399;
-      --code-bg: #080c14;
+      --code-bg: #070b12;
     }
     * { box-sizing: border-box; }
     body {
@@ -25,10 +24,11 @@
       background: radial-gradient(circle at 20% 0%, #1d2948 0%, var(--bg) 52%);
       color: var(--text);
       min-height: 100vh;
-      padding: 24px 16px 56px;
+      padding: 24px 16px 64px;
+      overflow-x: hidden;
     }
-    .wrap { max-width: 1040px; margin: 0 auto; }
-    header { text-align: center; margin-bottom: 20px; }
+    .wrap { max-width: 1060px; margin: 0 auto; position: relative; }
+    header { text-align: center; margin-bottom: 18px; }
     .tag {
       display: inline-block; padding: 4px 14px; border-radius: 999px;
       background: rgba(244, 114, 182, 0.14); border: 1px solid rgba(244, 114, 182, 0.35);
@@ -41,26 +41,24 @@
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
       background: linear-gradient(90deg, rgba(56, 189, 248, 0.14), rgba(244, 114, 182, 0.14));
       border: 1px solid rgba(56, 189, 248, 0.3);
-      border-radius: 14px; padding: 12px 16px; margin-bottom: 18px; font-size: 13px;
+      border-radius: 14px; padding: 11px 16px; margin-bottom: 18px; font-size: 13px;
     }
-    .layout { display: grid; grid-template-columns: 1.45fr 1fr; gap: 18px; align-items: start; }
-    @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
+    .layout { display: grid; grid-template-columns: 1.48fr 1fr; gap: 18px; align-items: start; }
+    @media (max-width: 880px) { .layout { grid-template-columns: 1fr; } }
 
-    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 18px; }
+    .card { background: var(--panel); border: 1px solid var(--border); border-radius: 16px; padding: 18px; position: relative; }
     .card + .card { margin-top: 16px; }
     .card-title { font-size: 14px; font-weight: 700; margin: 0 0 12px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 
-    /* Interactive Stage */
     .sanctuary-stage {
       position: relative;
       display: flex; flex-direction: column; align-items: center; gap: 12px;
-      padding: 18px 14px;
+      padding: 20px 14px 16px;
       background: repeating-conic-gradient(#151d2e 0% 25%, #101725 0% 50%) 50% / 20px 20px;
       border-radius: 14px; border: 1px solid var(--border);
-      overflow: hidden;
     }
     .speech-bubble {
-      width: 100%; max-width: 540px; min-height: 48px;
+      width: 100%; max-width: 560px; min-height: 46px;
       background: rgba(18, 24, 38, 0.94); border: 1.5px solid rgba(244, 114, 182, 0.45);
       border-radius: 14px; padding: 10px 14px;
       font-size: 13px; line-height: 1.5; color: #fdf2f8;
@@ -72,23 +70,23 @@
       border-radius: 999px; background: rgba(244, 114, 182, 0.22); color: #f9a8d4;
     }
     #svg-preview { cursor: pointer; position: relative; max-width: 100%; }
-    #svg-preview svg { max-width: 100%; height: auto; display: block; filter: drop-shadow(0 12px 24px rgba(0,0,0,0.42)); transition: transform 0.14s ease; }
-    #svg-preview:active svg { transform: scale(0.985); }
+    #svg-preview svg { max-width: 100%; height: auto; display: block; filter: drop-shadow(0 12px 24px rgba(0,0,0,0.42)); }
 
-    .float-fx {
-      position: absolute; pointer-events: none; font-size: 24px; font-weight: 700;
-      animation: popRise 1.15s ease-out forwards; z-index: 10;
+    /* Fairy Control Strip (Unlocked for Teen & Queen!) */
+    .fairy-panel {
+      width: 100%; max-width: 560px;
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.14), rgba(56, 189, 248, 0.12));
+      border: 1px solid rgba(168, 85, 247, 0.4);
+      border-radius: 12px; padding: 10px 12px;
+      display: flex; flex-direction: column; gap: 8px;
     }
-    @keyframes popRise {
-      0% { transform: translate(-50%, 10px) scale(0.7); opacity: 0; }
-      20% { transform: translate(-50%, -8px) scale(1.15); opacity: 1; }
-      100% { transform: translate(-50%, -62px) scale(1); opacity: 0; }
-    }
+    .fairy-panel-head { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 700; color: #e9d5ff; }
+    .fairy-locked { font-size: 12px; color: var(--muted); text-align: center; padding: 4px; }
 
     .action-bar { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; width: 100%; }
     button {
       cursor: pointer; border: 1px solid var(--border); background: var(--panel-2); color: var(--text);
-      padding: 8px 13px; border-radius: 10px; font-size: 13px; font-weight: 600; transition: all 0.15s ease;
+      padding: 7px 12px; border-radius: 10px; font-size: 12.5px; font-weight: 600; transition: all 0.15s ease;
     }
     button:hover { border-color: var(--accent); transform: translateY(-1px); }
     button.active { background: var(--accent); color: #07121e; border-color: var(--accent); }
@@ -96,13 +94,11 @@
     button.btn-checkin { background: linear-gradient(135deg, #34d399, #38bdf8); color: #052019; border: none; font-weight: 700; }
     button.btn-checkin:disabled { opacity: 0.55; cursor: default; transform: none; }
     button.btn-issue { background: rgba(250, 204, 21, 0.14); border-color: rgba(250, 204, 21, 0.45); color: #fef08a; }
+    button.fairy-btn.active { background: linear-gradient(135deg, #c084fc, #f472b6); color: #1a0720; border-color: transparent; }
 
-    /* Character & Form Pickers */
     .section-label { font-size: 12px; color: var(--muted); font-weight: 700; margin: 12px 0 6px; }
     .pill-row { display: flex; flex-wrap: wrap; gap: 7px; }
-    .char-btn { padding: 7px 11px; font-size: 12.5px; }
 
-    /* Food Pantry & Affection */
     .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
     .stat-box { background: var(--panel-2); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; }
     .stat-box .k { font-size: 12px; color: var(--muted); }
@@ -111,39 +107,122 @@
     .breakdown strong { color: var(--text); }
 
     .feed-log { max-height: 185px; overflow-y: auto; display: flex; flex-direction: column; gap: 7px; margin-top: 10px; }
-    .log-item {
-      font-size: 12px; background: #0d1320; border: 1px solid var(--border);
-      border-radius: 9px; padding: 7px 10px; display: flex; justify-content: space-between; gap: 8px;
-    }
+    .log-item { font-size: 12px; background: #0d1320; border: 1px solid var(--border); border-radius: 9px; padding: 7px 10px; display: flex; justify-content: space-between; gap: 8px; }
     .rarity-SSR { border-color: #facc15; color: #fef08a; }
     .rarity-SR { border-color: #f472b6; color: #fbcfe8; }
     .rarity-R { border-color: #38bdf8; color: #bae6fd; }
 
     .input-row { display: flex; gap: 8px; }
-    input[type="text"], select {
+    input[type="text"] {
       padding: 8px 11px; border-radius: 10px; border: 1px solid var(--border);
       background: #0c111c; color: var(--text); font-size: 13px; outline: none; width: 100%;
     }
     input[type="text"]:focus { border-color: var(--accent); }
-    input[type="range"] { width: 100%; accent-color: var(--pink); }
 
     .code-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; margin-top: 18px; }
-    pre {
-      margin: 0; padding: 12px; background: var(--code-bg); border: 1px solid var(--border);
-      border-radius: 10px; overflow-x: auto; font-size: 12px; line-height: 1.5; color: #cbd5e1;
-    }
+    pre { margin: 0; padding: 12px; background: var(--code-bg); border: 1px solid var(--border); border-radius: 10px; overflow-x: auto; font-size: 12px; line-height: 1.5; color: #cbd5e1; }
     footer { text-align: center; margin-top: 26px; font-size: 12.5px; color: var(--muted); }
+
+    /* ========== FREE-FLYING DESKTOP FAIRY LAYER ========== */
+    #fairy-actor {
+      position: fixed;
+      left: 0; top: 0;
+      z-index: 9999;
+      pointer-events: auto;
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+      display: none;
+      will-change: transform;
+    }
+    #fairy-actor.dragging { cursor: grabbing; }
+    #fairy-actor .fairy-visual {
+      position: relative;
+      display: flex; flex-direction: column; align-items: center;
+      transition: transform 0.25s cubic-bezier(.22,1.25,.36,1);
+    }
+    #fairy-actor img {
+      height: 188px;
+      width: auto;
+      display: block;
+      pointer-events: none;
+      filter: drop-shadow(0 10px 22px rgba(56, 189, 248, 0.42));
+      transition: transform 0.18s ease, filter 0.2s ease;
+    }
+    #fairy-actor.teen-size img { height: 168px; }
+    #fairy-actor.pat-bounce img { transform: scale(1.09) translateY(-8px); filter: drop-shadow(0 0 24px rgba(244, 114, 182, 0.8)); }
+    #fairy-actor.poke-wobble img { transform: rotate(-10deg) scale(0.95); }
+    #fairy-actor.cute-spin .fairy-visual { animation: cuteWiggle 0.9s ease-in-out infinite; }
+    @keyframes cuteWiggle {
+      0%, 100% { transform: rotate(-6deg) translateY(0); }
+      50% { transform: rotate(6deg) translateY(-10px) scale(1.05); }
+    }
+    #fairy-bubble {
+      position: absolute;
+      bottom: calc(100% + 6px);
+      left: 50%;
+      transform: translateX(-50%);
+      max-width: 220px;
+      width: max-content;
+      background: rgba(15, 22, 36, 0.95);
+      border: 1.5px solid rgba(244, 114, 182, 0.65);
+      color: #fdf2f8;
+      padding: 6px 10px;
+      border-radius: 12px;
+      font-size: 12px;
+      line-height: 1.4;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.22s ease;
+    }
+    #fairy-bubble.show { opacity: 1; }
+    #fairy-mode-pill {
+      margin-top: -8px;
+      background: rgba(15, 23, 42, 0.86);
+      border: 1px solid rgba(244, 114, 182, 0.45);
+      color: #fbcfe8;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      pointer-events: none;
+    }
+    .fairy-dust {
+      position: fixed; pointer-events: none; z-index: 9998;
+      font-size: 13px;
+      animation: dustFade 0.95s ease-out forwards;
+    }
+    @keyframes dustFade {
+      0% { transform: translate(-50%, -50%) scale(0.8); opacity: 0.95; }
+      100% { transform: translate(-50%, -26px) scale(0.2); opacity: 0; }
+    }
+    .flying-food {
+      position: fixed; pointer-events: none; z-index: 10000;
+      font-size: 30px;
+      transition: transform 0.65s cubic-bezier(.18,.89,.32,1.15), opacity 0.2s ease;
+    }
+    .float-fx {
+      position: fixed; pointer-events: none; z-index: 10001;
+      font-size: 22px; font-weight: 800; color: #fef08a;
+      text-shadow: 0 2px 10px rgba(0,0,0,0.65);
+      animation: popRise 1.2s ease-out forwards;
+    }
+    @keyframes popRise {
+      0% { transform: translate(-50%, 6px) scale(0.75); opacity: 0; }
+      20% { transform: translate(-50%, -10px) scale(1.15); opacity: 1; }
+      100% { transform: translate(-50%, -68px) scale(1); opacity: 0; }
+    }
   </style>
 </head>
 <body>
   <div class="wrap">
     <header>
-      <div class="tag">CommitPet v0.3 · AI 拟人三形态进化 + 粘人互动投喂小屋</div>
+      <div class="tag">CommitPet v0.4 · 高清二次元三形态 + 破框自由精灵引擎</div>
       <h1>🐾 CommitPet Sanctuary</h1>
-      <p>DeepSeek / 智谱 / GPT / Gemini / Claude 宝宝→少女→御姐三段进化 · 随机美食投喂 · 访客可互动</p>
+      <p>初级萌娃乖乖待在框里 · 中/高级（少女 / 御姐）化身破框精灵：自由飞舞 · 趴框卖萌 · 躺框晒太阳 · 追逐鼠标！</p>
     </header>
 
-    <!-- Owner / Visitor Banner -->
     <div class="visitor-banner">
       <div>
         🏠 当前小屋主人：<strong id="owner-badge">@lunar-veil-wisp</strong>
@@ -156,28 +235,47 @@
     </div>
 
     <div class="layout">
-      <!-- LEFT: Interactive Sanctuary -->
+      <!-- LEFT: Sanctuary Card & Fairy Controller -->
       <div>
-        <section class="card">
+        <section class="card" id="main-sanctuary-card">
           <div class="sanctuary-stage" id="sanctuary-box">
             <!-- Form Quick Preview Switcher -->
             <div class="pill-row">
-              <button type="button" id="form-real">📊 按真实等级显示</button>
-              <button type="button" id="form-baby">👶 小宝宝形态 (Lv.3)</button>
-              <button type="button" id="form-teen">🎀 元气少女 (Lv.16)</button>
-              <button type="button" id="form-queen">👑 满级御姐 (Lv.32)</button>
+              <button type="button" id="form-real">📊 真实等级</button>
+              <button type="button" id="form-baby">👶 初级萌娃 (框内)</button>
+              <button type="button" id="form-teen">🎀 中级少女 (破框精灵!)</button>
+              <button type="button" id="form-queen">👑 高级御姐 (破框精灵!)</button>
             </div>
 
-            <!-- Live Clingy Speech Bubble -->
+            <!-- Clingy Speech Bubble -->
             <div class="speech-bubble">
               <span class="who" id="bubble-who">DeepSeek 娘</span>
-              <span id="bubble-text">等你上线好久啦…快点点我摸摸头，或者喂我吃一块随机小零食嘛 🥺💕</span>
+              <span id="bubble-text">切换到「少女」或「御姐」形态，我就能飞出框框追着你的鼠标玩啦~ ✨💕</span>
             </div>
 
-            <!-- Clickable Live SVG -->
-            <div id="svg-preview" title="点我可以摸摸头哦~"></div>
+            <!-- Live SVG Card -->
+            <div id="svg-preview" title="点我摸摸头~"></div>
 
-            <!-- 5 Rich Interactive Actions -->
+            <!-- Free-Flying Fairy Controller -->
+            <div class="fairy-panel" id="fairy-panel">
+              <div class="fairy-panel-head">
+                <span>🧚‍♀️ 破框精灵行动模式（可直接点击/双击/拖拽屏幕上的她！）</span>
+                <button type="button" id="btn-toggle-detach" style="padding:3px 9px;font-size:11.5px;">召回框内</button>
+              </div>
+              <div class="pill-row" id="fairy-mode-btns">
+                <button type="button" class="fairy-btn active" data-mode="auto">✨ 自由灵动</button>
+                <button type="button" class="fairy-btn" data-mode="chase">🐾 追逐鼠标</button>
+                <button type="button" class="fairy-btn" data-mode="perch">🎀 趴在框框上</button>
+                <button type="button" class="fairy-btn" data-mode="lounge">😌 躺在框框上</button>
+                <button type="button" class="fairy-btn" data-mode="fly">🦋 自由飞舞</button>
+                <button type="button" class="fairy-btn" data-mode="cute">💖 贴贴卖萌</button>
+              </div>
+              <div class="fairy-locked" id="fairy-locked-tip" style="display:none;">
+                🔒 当前是【初级萌娃】形态，乖乖待在小屋里哦~ 点上方「🎀 中级少女」或「👑 高级御姐」即可立即解锁破框飞舞 & 追鼠标！
+              </div>
+            </div>
+
+            <!-- 5 Interactive Actions -->
             <div class="action-bar">
               <button type="button" id="act-pat">🤚 摸摸头</button>
               <button type="button" id="act-poke">👉 戳戳脸</button>
@@ -187,11 +285,11 @@
             </div>
           </div>
 
-          <div class="section-label">✨ AI 拟人娘系列（支持 小宝宝 → 少女 → 御姐 三段进化）</div>
+          <div class="section-label">✨ 高清二次元 AI 拟人娘（宝宝 → 少女 → 御姐三段立绘进化）</div>
           <div class="pill-row" id="ai-char-btns"></div>
 
-          <div class="section-label">🐾 经典像素萌宠系列 & 主题配色</div>
-          <div class="pill-row" id="classic-char-btns" style="margin-bottom:10px;"></div>
+          <div class="section-label">🐾 经典像素萌宠 & 卡片配色主题</div>
+          <div class="pill-row" id="classic-char-btns" style="margin-bottom:8px;"></div>
           <div class="pill-row" id="theme-btns"></div>
         </section>
       </div>
@@ -203,7 +301,6 @@
             <span>🍰 投喂粮仓与亲密度</span>
             <button type="button" class="btn-checkin" id="btn-checkin">📅 今日上线领粮 (+1)</button>
           </div>
-
           <div class="stat-grid">
             <div class="stat-box">
               <div class="k">剩余可用口粮</div>
@@ -214,16 +311,12 @@
               <div class="v" style="color:var(--pink);" id="stat-affection">💖 Lv.1 (0)</div>
             </div>
           </div>
-
-          <div class="breakdown" id="food-breakdown">
-            正在核算口粮来源...
-          </div>
-
-          <div style="margin-top:12px;display:flex;flex-wrap:wrap;gap:8px;">
+          <div class="breakdown" id="food-breakdown">正在核算口粮来源...</div>
+          <div style="margin-top:12px;display:flex;gap:8px;">
             <button type="button" class="btn-issue" id="btn-public-feed" style="flex:1;">💌 发一条全网可见的公开投喂 (GitHub Issue)</button>
           </div>
           <div style="font-size:11.5px;color:var(--muted);margin-top:6px;">
-            每日上线签到才自动发 1 份免费口粮，未登录当天不补发；访客可点击上方按钮把投喂记录留到主人的 GitHub 仓库里！
+            每日上线签到才发 1 份口粮，缺勤不补；投喂时美食会以抛物线飞向正在自由飞舞的她！
           </div>
         </section>
 
@@ -233,13 +326,12 @@
             <span style="font-size:12px;color:var(--muted);" id="fav-hint">最爱：🐋 深海蓝鲸马卡龙</span>
           </div>
           <div class="feed-log" id="feed-log">
-            <div class="log-item"><span>还没有投喂记录，快点「随机投喂」抽第一份美食吧！</span><span>✨</span></div>
+            <div class="log-item"><span>快点「随机投喂」给小精灵扔一块美食吧！</span><span>✨</span></div>
           </div>
         </section>
       </div>
     </div>
 
-    <!-- README & Action Snippets -->
     <section class="code-grid">
       <div class="card">
         <div class="card-title">
@@ -250,14 +342,23 @@
       </div>
       <div class="card">
         <div class="card-title">
-          <span>2. 主页 README 挂件 + 访客进屋投喂按钮</span>
+          <span>2. 主页 README 挂件 + 访客进屋互动按钮</span>
           <button type="button" id="btn-copy-md" style="padding:5px 10px;font-size:12px;">复制</button>
         </div>
         <pre id="code-md"></pre>
       </div>
     </section>
 
-    <footer>CommitPet v0.3 · 零服务器 · GitHub Actions + 纯 CSS 矢量角色引擎 · MIT License</footer>
+    <footer>CommitPet v0.4 · 高清三形态立绘 · 破框精灵物理引擎 · 零服务器 · MIT</footer>
+  </div>
+
+  <!-- Floating Free-Flying Fairy Sprite Layer -->
+  <div id="fairy-actor" title="单击摸头 · 双击戳脸 · 按住拖拽拎起我~">
+    <div id="fairy-bubble">我飞出来找你玩啦~ ✨</div>
+    <div class="fairy-visual" id="fairy-visual">
+      <img id="fairy-img" src="./sprites/deepseek-queen.png" alt="CommitPet Fairy" />
+      <div id="fairy-mode-pill">🦋 精灵飞舞</div>
+    </div>
   </div>
 
   <script src="./commitpet-bundle.js"></script>
@@ -273,10 +374,12 @@
       owner: params.get('owner') || 'lunar-veil-wisp',
       pet: params.get('pet') || 'deepseek',
       theme: params.get('theme') || 'dark',
-      levelOverride: null, // null = real level
-      expression: '',
-      whisper: '',
+      levelOverride: params.get('form') === 'baby' ? 3 : params.get('form') === 'teen' ? 16 : 32,
+      whisper: '💕 飞出框框来找你啦，快移动鼠标让我追你嘛~',
       focusMode: false,
+      fairyDetached: true,
+      fairyMode: 'auto',      // auto | chase | perch | lounge | fly | cute
+      activeAutoSub: 'chase',
       lastInteractAt: Date.now(),
       lastFedFood: null,
       stats: {
@@ -297,74 +400,259 @@
       },
     };
 
-    function storageKey() { return `commitpet_v3_${state.owner}`; }
+    const storageKey = () => `commitpet_v4_${state.owner}`;
     function loadPersist() {
-      try {
-        return JSON.parse(localStorage.getItem(storageKey())) || {
-          claimedDays: [], spentFood: 0, affection: 12, logs: [],
-        };
-      } catch {
-        return { claimedDays: [], spentFood: 0, affection: 12, logs: [] };
-      }
+      try { return JSON.parse(localStorage.getItem(storageKey())) || { claimedDays: [], spentFood: 0, affection: 18, logs: [] }; }
+      catch { return { claimedDays: [], spentFood: 0, affection: 18, logs: [] }; }
     }
-    function savePersist(data) {
-      localStorage.setItem(storageKey(), JSON.stringify(data));
-    }
+    const savePersist = (d) => localStorage.setItem(storageKey(), JSON.stringify(d));
 
     function currentForm() {
-      const evaluated = CP.evaluatePetState(state.stats, { levelOverride: state.levelOverride || undefined });
-      return CP.resolveFormTier(evaluated.level);
+      const ev = CP.evaluatePetState(state.stats, { levelOverride: state.levelOverride || undefined });
+      return CP.resolveFormTier(ev.level);
     }
-
+    function isAiChar() { return Boolean(CP.AI_CHARACTERS[state.pet]); }
+    function canFlyFree() { return isAiChar() && currentForm() !== 'baby'; }
+    function spriteUrl() { return `./sprites/${state.pet}-${currentForm()}.png`; }
     function getPetMeta() {
       if (CP.AI_CHARACTERS[state.pet]) return CP.AI_CHARACTERS[state.pet];
-      return {
-        id: state.pet,
-        name: CP.PETS[state.pet].name,
-        shortName: CP.PETS[state.pet].name,
-        favoriteFood: 'dried-fish',
-      };
+      return { id: state.pet, name: CP.PETS[state.pet].name, shortName: CP.PETS[state.pet].name, favoriteFood: 'dried-fish' };
     }
 
     function computeAvailableFood(persist) {
       const quota = CP.computeFoodQuota(state.stats);
-      const dailyBonus = persist.claimedDays.length; // strictly 1 per day actually logged in & claimed
-      const totalEarned = quota.total + dailyBonus;
-      const left = Math.max(0, totalEarned - persist.spentFood);
-      return { quota, dailyBonus, totalEarned, left };
+      const dailyBonus = persist.claimedDays.length;
+      return { quota, dailyBonus, left: Math.max(0, quota.total + dailyBonus - persist.spentFood) };
     }
 
-    function spawnFloat(text) {
-      const box = document.getElementById('sanctuary-box');
+    function spawnFloatAt(x, y, text) {
       const el = document.createElement('div');
       el.className = 'float-fx';
       el.textContent = text;
-      el.style.left = `${40 + Math.random() * 20}%`;
-      el.style.top = '48%';
-      box.appendChild(el);
-      setTimeout(() => el.remove(), 1200);
+      el.style.left = `${x}px`;
+      el.style.top = `${y}px`;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 1250);
     }
 
-    function setBubble(text, expr = '') {
+    /* ========== FAIRY PHYSICS ENGINE ========== */
+    const fairyEl = document.getElementById('fairy-actor');
+    const fairyVisual = document.getElementById('fairy-visual');
+    const fairyImg = document.getElementById('fairy-img');
+    const fairyBubble = document.getElementById('fairy-bubble');
+    const fairyModePill = document.getElementById('fairy-mode-pill');
+
+    const fairy = {
+      x: Math.min(window.innerWidth - 140, 260),
+      y: 220,
+      vx: 0,
+      vy: 0,
+      facing: 1,
+      dragging: false,
+      dragOffX: 0,
+      dragOffY: 0,
+      mouseX: window.innerWidth * 0.55,
+      mouseY: 320,
+      t: 0,
+      lastDust: 0,
+      caughtCooldown: 0,
+      autoSwitchAt: Date.now() + 9000,
+    };
+
+    const MODE_LABELS = {
+      chase: '🐾 追逐鼠标中',
+      perch: '🎀 趴在框框上卖萌',
+      lounge: '😌 躺在框框上晒太阳',
+      fly: '🦋 精灵自由飞舞',
+      cute: '💖 贴贴卖萌中',
+    };
+
+    const MODE_LINES = {
+      chase: ['抓到你的鼠标啦！不许跑，快摸摸我嘛 💕', '鼠标移到哪我就飞到哪跟着你哦~ ✨'],
+      perch: ['我趴在框框上面偷看你写代码哦~ 👀💕', '框框边缘视野真好，能一直盯着你！'],
+      lounge: ['框框上面软软的，躺在这里晒太阳等你投喂嘛~ 😌✨', '伸个懒腰~ 躺着看你修 Bug 最开心啦 💕'],
+      fly: ['化作小精灵飞出框框的感觉太棒啦！🦋✨', '绕着你的小屋飞一圈，洒满幸运星尘~'],
+      cute: ['看我看我！今天有没有觉得我特别好看呀 🥺💖', '贴贴蹭蹭！不许只看代码不理我嘛~'],
+    };
+
+    let bubbleTimer = null;
+    function showFairyBubble(text) {
+      fairyBubble.textContent = text;
+      fairyBubble.classList.add('show');
+      clearTimeout(bubbleTimer);
+      bubbleTimer = setTimeout(() => fairyBubble.classList.remove('show'), 4500);
+    }
+
+    function setBubble(text) {
       state.whisper = text;
-      state.expression = expr;
       state.lastInteractAt = Date.now();
       document.getElementById('bubble-who').textContent = getPetMeta().shortName.zh;
       document.getElementById('bubble-text').textContent = text;
+      if (canFlyFree() && state.fairyDetached) {
+        showFairyBubble(text);
+      }
       renderCard();
-      if (expr) {
-        clearTimeout(window.__exprTimer);
-        window.__exprTimer = setTimeout(() => { state.expression = ''; renderCard(); }, 2800);
+    }
+
+    function syncFairyVisibility() {
+      const unlocked = canFlyFree();
+      document.getElementById('fairy-mode-btns').style.display = unlocked ? 'flex' : 'none';
+      document.getElementById('btn-toggle-detach').style.display = unlocked ? 'inline-block' : 'none';
+      document.getElementById('fairy-locked-tip').style.display = unlocked ? 'none' : 'block';
+
+      if (unlocked && state.fairyDetached) {
+        fairyEl.style.display = 'block';
+        fairyEl.classList.toggle('teen-size', currentForm() === 'teen');
+        fairyImg.src = spriteUrl();
+        const aura = CP.AI_CHARACTERS[state.pet]?.colors?.aura || '#38bdf8';
+        fairyImg.style.filter = `drop-shadow(0 10px 22px ${aura}88)`;
+        document.getElementById('btn-toggle-detach').textContent = '🏠 召回框内';
+      } else {
+        fairyEl.style.display = 'none';
+        document.getElementById('btn-toggle-detach').textContent = '🧚 放飞出框';
       }
     }
 
+    window.addEventListener('mousemove', (e) => {
+      fairy.mouseX = e.clientX;
+      fairy.mouseY = e.clientY;
+    });
+
+    // Pointer Drag & Click on the Free-Flying Fairy
+    let pointerDownPos = null;
+    fairyEl.addEventListener('pointerdown', (e) => {
+      fairy.dragging = true;
+      fairyEl.classList.add('dragging');
+      fairyEl.setPointerCapture(e.pointerId);
+      pointerDownPos = { x: e.clientX, y: e.clientY, t: Date.now() };
+      fairy.dragOffX = e.clientX - fairy.x;
+      fairy.dragOffY = e.clientY - fairy.y;
+    });
+    fairyEl.addEventListener('pointermove', (e) => {
+      if (!fairy.dragging) return;
+      fairy.x = Math.max(50, Math.min(window.innerWidth - 50, e.clientX - fairy.dragOffX));
+      fairy.y = Math.max(70, Math.min(window.innerHeight - 60, e.clientY - fairy.dragOffY));
+      if (pointerDownPos && Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y) > 12) {
+        showFairyBubble('呀！被你拎起来啦~ 轻一点放我下来嘛 🥺💕');
+      }
+    });
+    fairyEl.addEventListener('pointerup', (e) => {
+      if (!fairy.dragging) return;
+      fairy.dragging = false;
+      fairyEl.classList.remove('dragging');
+      const moved = pointerDownPos ? Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y) : 99;
+      if (moved < 8) {
+        doPat(fairy.x, fairy.y - 70);
+      }
+    });
+    fairyEl.addEventListener('dblclick', () => {
+      doPoke(fairy.x, fairy.y - 70);
+    });
+
+    function spawnDust(x, y) {
+      const icons = ['✨', '⭐', '💫', '🌸'];
+      const d = document.createElement('div');
+      d.className = 'fairy-dust';
+      d.textContent = icons[Math.floor(Math.random() * icons.length)];
+      d.style.left = `${x + (Math.random() - 0.5) * 34}px`;
+      d.style.top = `${y + (Math.random() - 0.5) * 28}px`;
+      document.body.appendChild(d);
+      setTimeout(() => d.remove(), 950);
+    }
+
+    function stepFairy() {
+      requestAnimationFrame(stepFairy);
+      if (!canFlyFree() || !state.fairyDetached) return;
+
+      fairy.t += 0.025;
+      const now = Date.now();
+      let mode = state.fairyMode;
+
+      if (mode === 'auto') {
+        if (now > fairy.autoSwitchAt) {
+          const choices = ['chase', 'perch', 'lounge', 'fly', 'cute'];
+          state.activeAutoSub = choices[Math.floor(Math.random() * choices.length)];
+          fairy.autoSwitchAt = now + 8500 + Math.random() * 4500;
+          showFairyBubble(CP.pickLine(MODE_LINES[state.activeAutoSub]));
+        }
+        mode = state.activeAutoSub;
+      }
+
+      fairyModePill.textContent = MODE_LABELS[mode] || '🦋 精灵飞舞';
+      fairyEl.classList.toggle('cute-spin', mode === 'cute');
+
+      const cardRect = document.getElementById('main-sanctuary-card').getBoundingClientRect();
+      let tx = fairy.x, ty = fairy.y;
+      let extraRot = 0;
+
+      if (!fairy.dragging) {
+        if (mode === 'chase') {
+          tx = Math.max(70, Math.min(window.innerWidth - 70, fairy.mouseX - 42));
+          ty = Math.max(90, Math.min(window.innerHeight - 90, fairy.mouseY - 12));
+          const dist = Math.hypot(tx - fairy.x, ty - fairy.y);
+          if (dist < 42 && now > fairy.caughtCooldown) {
+            fairy.caughtCooldown = now + 5500;
+            spawnFloatAt(fairy.x, fairy.y - 80, '💕 抓到啦!');
+            showFairyBubble(CP.pickLine(MODE_LINES.chase));
+          }
+        } else if (mode === 'perch') {
+          // Land playfully right on top of the main card border!
+          tx = Math.max(85, Math.min(window.innerWidth - 85, cardRect.left + cardRect.width * 0.24));
+          ty = Math.max(92, cardRect.top - 58);
+          extraRot = Math.sin(fairy.t * 2.2) * 7;
+        } else if (mode === 'lounge') {
+          // Recline sideways along the top-right frame border!
+          tx = Math.max(100, Math.min(window.innerWidth - 100, cardRect.left + cardRect.width * 0.72));
+          ty = Math.max(86, cardRect.top - 36);
+          extraRot = -76 + Math.sin(fairy.t * 1.3) * 3;
+        } else if (mode === 'cute') {
+          tx = Math.max(90, Math.min(window.innerWidth - 90, cardRect.left + cardRect.width * 0.5));
+          ty = Math.max(115, Math.min(window.innerHeight - 130, cardRect.top + 115));
+        } else {
+          // Free figure-8 fairy flight around viewport
+          const cx = window.innerWidth * 0.5;
+          const cy = Math.min(window.innerHeight * 0.42, 310);
+          tx = cx + Math.sin(fairy.t * 0.65) * Math.min(340, window.innerWidth * 0.34);
+          ty = cy + Math.sin(fairy.t * 1.3) * 110;
+        }
+
+        const stiffness = mode === 'chase' ? 0.068 : 0.045;
+        const damping = 0.8;
+        fairy.vx = (fairy.vx + (tx - fairy.x) * stiffness) * damping;
+        fairy.vy = (fairy.vy + (ty - fairy.y) * stiffness) * damping;
+        fairy.x += fairy.vx;
+        fairy.y += fairy.vy;
+
+        if (Math.abs(fairy.vx) > 0.35) {
+          fairy.facing = fairy.vx > 0 ? 1 : -1;
+        }
+
+        // Spawn fairy dust while moving fast
+        if (Math.hypot(fairy.vx, fairy.vy) > 2.2 && now - fairy.lastDust > 110) {
+          fairy.lastDust = now;
+          spawnDust(fairy.x, fairy.y + 18);
+        }
+      }
+
+      const hoverY = mode === 'perch' || mode === 'lounge' ? Math.sin(fairy.t * 2) * 2.5 : Math.sin(fairy.t * 2.8) * 7;
+      const velTilt = fairy.dragging ? Math.sin(fairy.t * 8) * 9 : Math.max(-14, Math.min(14, fairy.vx * 1.4));
+      const rot = mode === 'lounge' ? extraRot : velTilt + extraRot;
+
+      fairyEl.style.transform = `translate3d(${Math.round(fairy.x - 75)}px, ${Math.round(fairy.y - 95 + hoverY)}px, 0)`;
+      fairyVisual.style.transform = `rotate(${rot.toFixed(1)}deg)`;
+      fairyImg.style.transform = mode === 'lounge' ? '' : `scaleX(${fairy.facing})`;
+    }
+    requestAnimationFrame(stepFairy);
+
+    /* ========== CARD & UI RENDER ========== */
     function renderCard() {
       const svg = CP.renderPetSvg(state.stats, {
         pet: state.pet,
         theme: state.theme,
         lang: 'zh',
         levelOverride: state.levelOverride || undefined,
-        expression: state.expression || undefined,
+        spriteHref: isAiChar() ? spriteUrl() : undefined,
+        detached: canFlyFree() && state.fairyDetached,
         whisper: state.whisper ? state.whisper.slice(0, 26) : undefined,
       });
       document.getElementById('svg-preview').innerHTML = svg;
@@ -373,8 +661,7 @@
     function renderPantryAndLogs() {
       const persist = loadPersist();
       const { quota, dailyBonus, left } = computeAvailableFood(persist);
-      const today = todayStr();
-      const claimedToday = persist.claimedDays.includes(today);
+      const claimedToday = persist.claimedDays.includes(todayStr());
 
       document.getElementById('stat-food-left').textContent = `${left} 份`;
       const affLv = Math.floor(persist.affection / 50) + 1;
@@ -387,22 +674,19 @@
       const b = quota.breakdown;
       document.getElementById('food-breakdown').innerHTML =
         `⭐ Star 粮仓 (主力 ×3)：<strong>+${b.fromStars}</strong> 份（当前 ★${state.stats.totalStars}）<br>` +
-        `🔥 活跃与连击奖励：<strong>+${b.fromActivity}</strong> 份 · 📦 原创作品：<strong>+${b.fromRepos}</strong> 份<br>` +
-        `💬 提问/答疑/PR 贡献：<strong>+${b.fromCommunity}</strong> 份 · 🎁 欢迎礼：<strong>+${b.welcomeBonus}</strong> 份<br>` +
+        `🔥 活跃与连击：<strong>+${b.fromActivity}</strong> 份 · 📦 原创作品：<strong>+${b.fromRepos}</strong> 份<br>` +
+        `💬 提问/答疑/PR：<strong>+${b.fromCommunity}</strong> 份 · 🎁 欢迎礼：<strong>+${b.welcomeBonus}</strong> 份<br>` +
         `📅 累计上线签到：<strong>+${dailyBonus}</strong> 份（仅上线当天可领，缺勤不补）`;
 
-      const favId = getPetMeta().favoriteFood;
-      const favObj = CP.FOODS.find((f) => f.id === favId);
+      const favObj = CP.FOODS.find((f) => f.id === getPetMeta().favoriteFood);
       document.getElementById('fav-hint').textContent = favObj ? `最爱：${favObj.icon} ${favObj.name.zh}` : '';
 
       const logBox = document.getElementById('feed-log');
-      if (!persist.logs.length) {
-        logBox.innerHTML = `<div class="log-item"><span>还没有投喂记录，快点「随机投喂」抽美食吧！</span><span>✨</span></div>`;
-      } else {
-        logBox.innerHTML = persist.logs.slice(0, 12).map((item) =>
-          `<div class="log-item rarity-${item.rarity}"><span>${item.icon} 投喂了 <strong>[${item.rarity}] ${item.name}</strong>${item.isFav ? ' 💖最爱暴击!' : ''}</span><span>+${item.gain} 好感 · ${item.time}</span></div>`
-        ).join('');
-      }
+      logBox.innerHTML = persist.logs.length
+        ? persist.logs.slice(0, 12).map((item) =>
+            `<div class="log-item rarity-${item.rarity}"><span>${item.icon} 投喂了 <strong>[${item.rarity}] ${item.name}</strong>${item.isFav ? ' 💖最爱暴击!' : ''}</span><span>+${item.gain} 好感 · ${item.time}</span></div>`
+          ).join('')
+        : `<div class="log-item"><span>快点「随机投喂」给小精灵扔一块美食吧！</span><span>✨</span></div>`;
     }
 
     function renderSnippets() {
@@ -411,7 +695,7 @@
       document.getElementById('code-yml').textContent = `name: Update CommitPet\n\non:\n  schedule:\n    - cron: "0 */12 * * *"\n  workflow_dispatch:\n\npermissions:\n  contents: write\n\njobs:\n  update-pet:\n    runs-on: ubuntu-latest\n    steps:\n      - name: Generate CommitPet SVG\n        uses: lunar-veil-wisp/my-darling@main\n        with:\n          username: "${user}"\n          pet: "${state.pet}"\n          theme: "${themeLine}"\n          lang: "zh"\n          timezone_offset: "8"\n          output_dir: "dist"\n          github_token: \${{ secrets.GITHUB_TOKEN }}\n\n      - name: Push SVG to output branch\n        uses: crazy-max/ghaction-github-pages@v4\n        with:\n          target_branch: output\n          build_dir: dist\n        env:\n          GITHUB_TOKEN: \${{ secrets.GITHUB_TOKEN }}`;
 
       const studioUrl = `https://lunar-veil-wisp.github.io/my-darling/?owner=${encodeURIComponent(user)}&pet=${state.pet}`;
-      document.getElementById('code-md').textContent = `<div align="center">\n  <a href="${studioUrl}">\n    <picture>\n      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/${user}/${user}/output/commitpet-dark.svg" />\n      <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/${user}/${user}/output/commitpet-light.svg" />\n      <img alt="My CommitPet" src="https://raw.githubusercontent.com/${user}/${user}/output/commitpet-dark.svg" />\n    </picture>\n  </a>\n  <br/>\n  <a href="${studioUrl}">\n    <img src="https://img.shields.io/badge/🍰_进屋摸头_&_随机投喂-戳我撒娇-f472b6?style=for-the-badge" alt="Feed My Pet"/>\n  </a>\n</div>`;
+      document.getElementById('code-md').textContent = `<div align="center">\n  <a href="${studioUrl}">\n    <picture>\n      <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/${user}/${user}/output/commitpet-dark.svg" />\n      <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/${user}/${user}/output/commitpet-light.svg" />\n      <img alt="My CommitPet" src="https://raw.githubusercontent.com/${user}/${user}/output/commitpet-dark.svg" />\n    </picture>\n  </a>\n  <br/>\n  <a href="${studioUrl}">\n    <img src="https://img.shields.io/badge/🧚_进屋放飞精灵_&_随机投喂-戳我撒娇-f472b6?style=for-the-badge" alt="Feed My Pet"/>\n  </a>\n</div>`;
     }
 
     function buildPickers() {
@@ -421,35 +705,33 @@
 
       function paintChars() {
         aiBox.innerHTML = '';
-        [['deepseek','🐋 DeepSeek 娘'],['zhipu','🍵 智谱娘'],['gpt','🍀 GPT 娘'],['gemini','✨ Gemini 娘'],['claude','🥐 Claude 娘']].forEach(([id, label]) => {
+        [['deepseek','🐋 DeepSeek 娘'],['gpt','🐉 GPT 银龙姬'],['gemini','🐱 Gemini 星猫娘'],['claude','📖 Claude 琥珀娘'],['zhipu','🍵 智谱清言娘']].forEach(([id, label]) => {
           const b = document.createElement('button');
-          b.className = 'char-btn' + (state.pet === id ? ' active' : '');
+          b.className = state.pet === id ? 'active' : '';
           b.textContent = label;
           b.onclick = () => {
-            state.pet = id; paintChars(); renderPantryAndLogs(); renderSnippets();
-            const q = CP.CHARACTER_QUOTES[id]?.zh;
-            setBubble(CP.pickLine(q || CP.CLINGY_DIALOGUES[currentForm()].chat), 'happy');
+            state.pet = id; paintChars(); syncFairyVisibility(); renderPantryAndLogs(); renderSnippets();
+            setBubble(CP.pickLine(CP.CHARACTER_QUOTES[id]?.zh || CP.CLINGY_DIALOGUES[currentForm()].chat));
           };
           aiBox.appendChild(b);
         });
         clBox.innerHTML = '';
-        [['cat','🐱 赛博橘猫'],['capybara','🍊 卡皮巴拉'],['bonsai','🪴 像素盆栽']].forEach(([id, label]) => {
+        [['cat','🐱 像素橘猫'],['capybara','🍊 卡皮巴拉'],['bonsai','🪴 像素盆栽']].forEach(([id, label]) => {
           const b = document.createElement('button');
-          b.className = 'char-btn' + (state.pet === id ? ' active' : '');
+          b.className = state.pet === id ? 'active' : '';
           b.textContent = label;
           b.onclick = () => {
-            state.pet = id; paintChars(); renderPantryAndLogs(); renderSnippets();
-            setBubble(CP.pickLine(CP.CLINGY_DIALOGUES[currentForm()].chat), 'happy');
+            state.pet = id; paintChars(); syncFairyVisibility(); renderPantryAndLogs(); renderSnippets();
+            setBubble(CP.pickLine(CP.CLINGY_DIALOGUES.baby.chat));
           };
           clBox.appendChild(b);
         });
       }
-
       function paintThemes() {
         thBox.innerHTML = '';
         [['dark','暗黑'],['light','清爽白'],['gameboy','GameBoy'],['sakura','樱花甜心']].forEach(([id, label]) => {
           const b = document.createElement('button');
-          b.className = 'char-btn' + (state.theme === id ? ' active' : '');
+          b.className = state.theme === id ? 'active' : '';
           b.textContent = label;
           b.onclick = () => { state.theme = id; paintThemes(); renderCard(); renderSnippets(); };
           thBox.appendChild(b);
@@ -458,80 +740,107 @@
       paintChars(); paintThemes();
     }
 
-    // Form preview buttons
     function setFormOverride(lv, activeId) {
       state.levelOverride = lv;
       ['form-real','form-baby','form-teen','form-queen'].forEach((id) => {
         document.getElementById(id).classList.toggle('active', id === activeId);
       });
+      syncFairyVisibility();
       const form = currentForm();
-      const label = form === 'queen' ? '御姐形态' : form === 'teen' ? '元气少女形态' : '小宝宝形态';
-      setBubble(`✨ 已切换到【${label}】！${CP.pickLine(CP.CLINGY_DIALOGUES[form].chat)}`, 'happy');
+      const msg = form === 'baby'
+        ? '变成软萌小宝宝啦！乖乖待在框框里等你摸摸头哦 🥺💕'
+        : form === 'teen'
+          ? '进阶【元气少女】！破框精灵模式已解锁，快动动鼠标让我追你呀~ 🦋✨'
+          : '觉醒【高颜值御姐】！我可以自由飞舞、趴在框框上或追逐你的鼠标哦 💕👑';
+      setBubble(msg);
     }
     document.getElementById('form-real').onclick = () => setFormOverride(null, 'form-real');
     document.getElementById('form-baby').onclick = () => setFormOverride(3, 'form-baby');
     document.getElementById('form-teen').onclick = () => setFormOverride(16, 'form-teen');
     document.getElementById('form-queen').onclick = () => setFormOverride(32, 'form-queen');
-    document.getElementById('form-real').classList.add('active');
+    document.getElementById('form-queen').classList.add('active');
 
-    // Interactive Actions
-    function doPat() {
+    document.querySelectorAll('.fairy-btn').forEach((btn) => {
+      btn.onclick = () => {
+        state.fairyMode = btn.dataset.mode;
+        state.fairyDetached = true;
+        document.querySelectorAll('.fairy-btn').forEach((b) => b.classList.toggle('active', b === btn));
+        syncFairyVisibility();
+        renderCard();
+        const m = state.fairyMode === 'auto' ? state.activeAutoSub : state.fairyMode;
+        setBubble(CP.pickLine(MODE_LINES[m] || MODE_LINES.fly));
+      };
+    });
+
+    document.getElementById('btn-toggle-detach').onclick = () => {
+      state.fairyDetached = !state.fairyDetached;
+      syncFairyVisibility();
+      renderCard();
+      setBubble(state.fairyDetached ? '耶！又可以飞出框框找你玩啦~ 🦋✨' : '好吧，我先回小屋框框里乖乖待一会哦~');
+    };
+
+    function doPat(fxX, fxY) {
       const persist = loadPersist();
       persist.affection += 3;
       savePersist(persist);
       renderPantryAndLogs();
-      spawnFloat('💕 +3');
-      setBubble(CP.pickLine(CP.CLINGY_DIALOGUES[currentForm()].pat), 'shy');
+      fairyEl.classList.add('pat-bounce');
+      setTimeout(() => fairyEl.classList.remove('pat-bounce'), 320);
+      const r = document.getElementById('svg-preview').getBoundingClientRect();
+      spawnFloatAt(fxX ?? (r.left + 120), fxY ?? (r.top + 80), '💕 +3 好感');
+      setBubble(CP.pickLine(CP.CLINGY_DIALOGUES[currentForm()].pat));
     }
-    document.getElementById('act-pat').onclick = doPat;
-    document.getElementById('svg-preview').onclick = doPat;
-
-    document.getElementById('act-poke').onclick = () => {
+    function doPoke(fxX, fxY) {
       const persist = loadPersist();
       persist.affection += 2;
       savePersist(persist);
       renderPantryAndLogs();
-      spawnFloat('💢💕');
-      setBubble(CP.pickLine(CP.CLINGY_DIALOGUES[currentForm()].poke), 'pout');
-    };
+      fairyEl.classList.add('poke-wobble');
+      setTimeout(() => fairyEl.classList.remove('poke-wobble'), 300);
+      const r = document.getElementById('svg-preview').getBoundingClientRect();
+      spawnFloatAt(fxX ?? (r.left + 120), fxY ?? (r.top + 80), '💢💕');
+      setBubble(CP.pickLine(CP.CLINGY_DIALOGUES[currentForm()].poke));
+    }
+
+    document.getElementById('act-pat').onclick = () => doPat(canFlyFree() && state.fairyDetached ? fairy.x : undefined, canFlyFree() && state.fairyDetached ? fairy.y - 70 : undefined);
+    document.getElementById('svg-preview').onclick = () => doPat();
+    document.getElementById('act-poke').onclick = () => doPoke(canFlyFree() && state.fairyDetached ? fairy.x : undefined, canFlyFree() && state.fairyDetached ? fairy.y - 70 : undefined);
 
     document.getElementById('act-chat').onclick = () => {
       const form = currentForm();
       const pool = [...CP.CLINGY_DIALOGUES[form].chat, ...(CP.CHARACTER_QUOTES[state.pet]?.zh || [])];
-      spawnFloat('💬✨');
-      setBubble(CP.pickLine(pool), 'happy');
+      setBubble(CP.pickLine(pool));
     };
-
     document.getElementById('act-focus').onclick = (e) => {
       state.focusMode = !state.focusMode;
       e.target.classList.toggle('active', state.focusMode);
       e.target.textContent = state.focusMode ? '🎧 正在粘人陪写中...' : '🎧 陪我写代码';
-      setBubble(
-        state.focusMode
-          ? '好呀！我就乖乖趴在屏幕旁边陪你写代码，不许偷懒，写完要摸摸我哦 💕'
-          : '写完这一段啦？辛苦咯，快奖励自己也奖励我一份小点心吧~',
-        'happy'
-      );
+      if (state.focusMode && canFlyFree()) {
+        state.fairyMode = 'perch';
+        document.querySelectorAll('.fairy-btn').forEach((b) => b.classList.toggle('active', b.dataset.mode === 'perch'));
+      }
+      setBubble(state.focusMode ? '好呀！我就趴在框框上面乖乖陪你写代码，写完记得摸摸我哦 💕' : '这段代码搞定啦？快奖励我一块小甜点吧~');
     };
 
-    document.getElementById('btn-checkin').onclick = () => {
+    document.getElementById('btn-checkin').onclick = (e) => {
       const persist = loadPersist();
       const today = todayStr();
       if (persist.claimedDays.includes(today)) return;
       persist.claimedDays.push(today);
       persist.affection += 5;
       savePersist(persist);
-      spawnFloat('📅 +1 口粮!');
+      const r = e.target.getBoundingClientRect();
+      spawnFloatAt(r.left + 60, r.top, '📅 +1 新鲜口粮!');
       renderPantryAndLogs();
-      setBubble('耶！今天按时上线签到领到 1 份新鲜口粮啦~ 快喂给我吃嘛 🥺🍰', 'happy');
+      setBubble('耶！今天按时上线签到领到 1 份新鲜口粮啦~ 快投喂给我吃嘛 🥺🍰');
     };
 
-    document.getElementById('act-feed').onclick = () => {
+    // Launch flying food projectile toward the fairy!
+    document.getElementById('act-feed').onclick = (e) => {
       const persist = loadPersist();
       const { left } = computeAvailableFood(persist);
       if (left <= 0) {
-        spawnFloat('🥺 没粮了');
-        setBubble('呜呜，口粮吃光啦…点右上角「今日上线领粮」，或者多去赚 Star / 写代码就能解锁更多美食哦！', 'pout');
+        setBubble('呜呜，口粮吃光啦…点右上角「今日上线领粮」，或者去赚 Star / 发作品解锁更多美食哦 🥺');
         return;
       }
       const food = CP.drawRandomFood();
@@ -545,14 +854,34 @@
       persist.logs = persist.logs.slice(0, 30);
       state.lastFedFood = food;
       savePersist(persist);
-
-      spawnFloat(`${food.icon} ${isFav ? '💖×2 暴击!' : `+${gain}`}`);
       renderPantryAndLogs();
+
+      const btnRect = e.target.getBoundingClientRect();
+      const cardRect = document.getElementById('svg-preview').getBoundingClientRect();
+      const destX = canFlyFree() && state.fairyDetached ? fairy.x : cardRect.left + 120;
+      const destY = canFlyFree() && state.fairyDetached ? fairy.y : cardRect.top + 110;
+
+      const proj = document.createElement('div');
+      proj.className = 'flying-food';
+      proj.textContent = food.icon;
+      proj.style.left = `${btnRect.left + btnRect.width / 2}px`;
+      proj.style.top = `${btnRect.top}px`;
+      document.body.appendChild(proj);
+      requestAnimationFrame(() => {
+        proj.style.transform = `translate(${destX - (btnRect.left + btnRect.width / 2)}px, ${destY - btnRect.top}px) scale(1.25)`;
+      });
+      setTimeout(() => {
+        proj.remove();
+        fairyEl.classList.add('pat-bounce');
+        setTimeout(() => fairyEl.classList.remove('pat-bounce'), 420);
+        spawnFloatAt(destX, destY - 50, `${food.icon} ${isFav ? '💖×2 暴击!' : `+${gain} 好感`}`);
+      }, 620);
+
       const form = currentForm();
       const line = isFav
         ? `抽中 [${food.rarity}] ${food.icon}${food.name.zh}！${CP.pickLine(CP.CLINGY_DIALOGUES[form].favorite)}`
         : `抽中 [${food.rarity}] ${food.icon}${food.name.zh}！${CP.pickLine(CP.CLINGY_DIALOGUES[form].feed)}`;
-      setBubble(line, 'eating');
+      setBubble(line);
     };
 
     document.getElementById('btn-public-feed').onclick = () => {
@@ -560,26 +889,21 @@
       const petName = getPetMeta().shortName.zh;
       const title = encodeURIComponent(`🍰 [CommitPet 投喂] 投喂了一份 ${food.icon}${food.name.zh} 给 ${petName}！`);
       const body = encodeURIComponent(
-        `### 🐾 来自访客的公开投喂记录\n\n` +
-        `- **投喂对象**：@${state.owner} 的 **${petName}**\n` +
-        `- **随机抽中美食**：\`[${food.rarity}]\` ${food.icon} **${food.name.zh}**\n` +
-        `- **留言**：你的 GitHub 主页萌宠太可爱啦，顺手来投喂一下~ ✨\n\n` +
-        `> Powered by [CommitPet](https://github.com/lunar-veil-wisp/my-darling)`
+        `### 🐾 来自访客的公开投喂记录\n\n- **投喂对象**：@${state.owner} 的 **${petName}**\n- **随机抽中美食**：\`[${food.rarity}]\` ${food.icon} **${food.name.zh}**\n- **留言**：你的主页精灵太可爱了，顺手来投喂一下~ ✨\n\n> Powered by [CommitPet](https://github.com/lunar-veil-wisp/my-darling)`
       );
       window.open(`https://github.com/${encodeURIComponent(state.owner)}/${encodeURIComponent(state.owner)}/issues/new?title=${title}&body=${body}`, '_blank');
     };
 
-    // Clingy idle nudge every 18s when ignored
+    // Clingy idle nudge
     setInterval(() => {
       if (Date.now() - state.lastInteractAt > 18000) {
         const line = state.focusMode
-          ? '还在专心敲代码吗？记得喝口水、眨眨眼呀，我一直在旁边陪着你呢 💕'
+          ? '还在专心敲代码吗？喝口水眨眨眼呀，我一直在框框上陪着你呢 💕'
           : CP.pickLine(CP.CLINGY_DIALOGUES[currentForm()].idle);
-        setBubble(line, 'pout');
+        setBubble(line);
       }
     }, 6000);
 
-    // Fetch real GitHub data for any owner
     async function fetchOwner(user) {
       state.owner = user;
       document.getElementById('owner-badge').textContent = `@${user}`;
@@ -594,9 +918,7 @@
         const u = await uRes.json();
         const repos = (rRes.ok ? await rRes.json() : []).filter((r) => !r.fork);
         const events = eRes.ok ? await eRes.json() : [];
-
-        const lc = {};
-        repos.forEach((r) => { if (r.language) lc[r.language] = (lc[r.language] || 0) + 1; });
+        const lc = {}; repos.forEach((r) => { if (r.language) lc[r.language] = (lc[r.language] || 0) + 1; });
         const sorted = Object.entries(lc).sort((a, b) => b[1] - a[1]);
         const top3 = sorted.slice(0, 3), sum3 = top3.reduce((s, [, c]) => s + c, 0) || 1;
         const pushes = events.filter((e) => e.type === 'PushEvent');
@@ -610,7 +932,6 @@
           const h = new Date(ts + 8 * 3600000).getUTCHours();
           if (ts >= weekAgo && h >= 0 && h < 5) night = true;
         });
-
         const totalStars = repos.reduce((s, r) => s + (r.stargazers_count || 0), 0);
         const repoCount = u.public_repos || repos.length || 1;
         state.stats = {
@@ -623,23 +944,16 @@
           streakDays: Math.min(7, new Set(pushes.map((e) => e.created_at.slice(0, 10))).size),
           longestStreak: Math.min(7, new Set(pushes.map((e) => e.created_at.slice(0, 10))).size),
           daysSinceLastCommit: pushes.length ? Math.floor((Date.now() - Date.parse(pushes[0].created_at)) / 86400000) : 7,
-          totalStars,
-          totalPRs: prs.length,
-          totalIssues: issues.length,
-          repoCount,
-          hasLateNightCommit: night,
+          totalStars, totalPRs: prs.length, totalIssues: issues.length, repoCount, hasLateNightCommit: night,
         };
         document.getElementById('owner-meta').textContent = `★ ${totalStars} Stars · 📦 ${repoCount} 仓库 · 主力 ${state.stats.primaryLanguage}`;
       } catch (err) {
-        document.getElementById('owner-meta').textContent = `使用演示数据（${err.message}）`;
+        document.getElementById('owner-meta').textContent = `演示模式（${err.message}）`;
       }
-      renderCard(); renderPantryAndLogs(); renderSnippets();
+      syncFairyVisibility(); renderCard(); renderPantryAndLogs(); renderSnippets();
     }
 
-    document.getElementById('btn-fetch').onclick = () => {
-      const u = document.getElementById('input-user').value.trim();
-      if (u) fetchOwner(u);
-    };
+    document.getElementById('btn-fetch').onclick = () => { const u = document.getElementById('input-user').value.trim(); if (u) fetchOwner(u); };
     async function cp(elId, btnId) {
       const btn = document.getElementById(btnId), orig = btn.textContent;
       await navigator.clipboard.writeText(document.getElementById(elId).textContent);
@@ -650,6 +964,7 @@
 
     document.getElementById('input-user').value = state.owner;
     buildPickers();
+    syncFairyVisibility();
     renderCard();
     renderPantryAndLogs();
     renderSnippets();

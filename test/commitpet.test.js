@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { PETS, PET_IDS } from '../src/core/pets.js';
 import { AI_CHARACTER_IDS, resolveFormTier } from '../src/core/anime.js';
+import { loadSpriteDataUri } from '../src/sprites.js';
 import { FOODS, computeFoodQuota, drawRandomFood } from '../src/core/interact.js';
 import { THEME_IDS } from '../src/core/themes.js';
 import { MOOD_IDS, computeLevel, evaluatePetState, evaluateAchievements } from '../src/core/engine.js';
@@ -35,12 +36,15 @@ test('all 5 AI characters evolve cleanly across baby, teen, and queen forms', ()
   };
 
   for (const id of AI_CHARACTER_IDS) {
-    for (const [lv, expectedTag] of [[3, '宝宝'], [15, '少女'], [30, '御姐']]) {
-      const svg = renderPetSvg(stats, { pet: id, theme: 'dark', levelOverride: lv, lang: 'zh' });
+    for (const [lv, expectedForm, expectedTag] of [[3, 'baby', '宝宝'], [15, 'teen', '少女'], [30, 'queen', '御姐']]) {
+      const spriteHref = loadSpriteDataUri(id, expectedForm);
+      assert.ok(spriteHref && spriteHref.startsWith('data:image/png;base64,'), `missing sprite for ${id}-${expectedForm}`);
+      const svg = renderPetSvg(stats, { pet: id, theme: 'dark', levelOverride: lv, lang: 'zh', spriteHref });
       assert.ok(svg.startsWith('<svg '));
       assert.ok(svg.includes('</svg>'));
       assert.ok(!svg.includes('<script'));
       assert.ok(svg.includes(expectedTag), `${id} at Lv.${lv} should render ${expectedTag}`);
+      assert.ok(svg.includes('data:image/png;base64,'), `${id}-${expectedForm} should embed sprite`);
     }
   }
 });

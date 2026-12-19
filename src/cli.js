@@ -6,6 +6,9 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { renderPetSvg } from './core/renderer.js';
+import { AI_CHARACTERS, resolveFormTier } from './core/anime.js';
+import { evaluatePetState } from './core/engine.js';
+import { loadSpriteDataUri } from './sprites.js';
 import { fetchGitHubStats } from './github.js';
 
 function parseArgs(argv) {
@@ -148,7 +151,11 @@ async function generateDemoGallery(outDir) {
   ];
 
   for (const item of demos) {
-    const svg = renderPetSvg(item.stats, item.options);
+    const evalState = evaluatePetState(item.stats, { levelOverride: item.options.levelOverride });
+    const spriteHref = AI_CHARACTERS[item.options.pet]
+      ? loadSpriteDataUri(item.options.pet, resolveFormTier(evalState.level))
+      : undefined;
+    const svg = renderPetSvg(item.stats, { ...item.options, spriteHref });
     const dest = path.join(outDir, item.file);
     fs.writeFileSync(dest, svg, 'utf8');
     console.log(`Generated demo: ${dest}`);
@@ -194,14 +201,22 @@ async function main() {
     };
   }
 
+  const petId = args.pet || 'deepseek';
+  const levelOverride = args.level ? Number(args.level) : undefined;
+  const evalState = evaluatePetState(stats, { levelOverride });
+  const spriteHref = AI_CHARACTERS[petId]
+    ? loadSpriteDataUri(petId, resolveFormTier(evalState.level))
+    : undefined;
+
   const svg = renderPetSvg(stats, {
-    pet: args.pet || 'deepseek',
+    pet: petId,
     theme: args.theme || 'dark',
     lang: args.lang || 'zh',
     customName: args.name || '',
     moodOverride: args.mood || '',
     whisper: args.whisper || '',
-    levelOverride: args.level ? Number(args.level) : undefined,
+    levelOverride,
+    spriteHref,
   });
 
   const outPath = path.resolve(args.out || 'commitpet.svg');

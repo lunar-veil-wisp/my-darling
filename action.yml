@@ -1,0 +1,46 @@
+name: 'CommitPet - Animated Pixel Pet for GitHub Profile'
+description: 'Generate an animated pixel pet SVG driven by your GitHub commits, streaks, and late-night coding habits.'
+author: 'CommitPet'
+branding:
+  icon: 'heart'
+  color: 'orange'
+
+inputs:
+  username:
+    description: 'GitHub username (defaults to repository owner)'
+    required: false
+  pet:
+    description: 'Pet species: cat | capybara | bonsai'
+    required: false
+    default: 'cat'
+  theme:
+    description: 'Color theme: auto (generates both dark & light) | dark | light | gameboy | sakura'
+    required: false
+    default: 'auto'
+  lang:
+    description: 'Card language: zh | en'
+    required: false
+    default: 'zh'
+  pet_name:
+    description: 'Optional custom display name for your pet'
+    required: false
+    default: ''
+  timezone_offset:
+    description: 'UTC offset in hours for late-night & weekend detection (e.g., 8 for Beijing, -5 for EST)'
+    required: false
+    default: '8'
+  output_dir:
+    description: 'Directory to write generated SVG files'
+    required: false
+    default: 'dist'
+  github_token:
+    description: 'GitHub token for GraphQL API (defaults to GITHUB_TOKEN)'
+    required: false
+  mood_override:
+    description: 'Optional mood override for testing (happy | streak | night-owl | weekend | hungry | sleeping)'
+    required: false
+    default: ''
+
+runs:
+  using: 'node20'
+  main: 'src/action.js'

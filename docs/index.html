@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CommitPet Studio — 在 GitHub 主页养一只像素宠物</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --panel: #131924;
+      --border: #263042;
+      --text: #eef2f8;
+      --muted: #93a1b8;
+      --accent: #f59e42;
+      --accent-soft: rgba(245, 158, 66, 0.16);
+      --code-bg: #0a0e15;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: radial-gradient(circle at top, #182135 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 28px 16px 48px;
+    }
+    .wrap { max-width: 960px; margin: 0 auto; }
+    header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    .pill-tag {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.4px;
+      margin-bottom: 10px;
+    }
+    h1 { margin: 0 0 8px; font-size: 32px; letter-spacing: -0.5px; }
+    header p { margin: 0; color: var(--muted); font-size: 15px; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+    }
+    .stage-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      padding: 24px 16px;
+      background: repeating-conic-gradient(#171f2e 0% 25%, #121824 0% 50%) 50% / 20px 20px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      overflow-x: auto;
+    }
+    #svg-preview svg {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.35));
+    }
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-top: 16px;
+    }
+    .field label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; }
+    input[type="text"], select {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #0d121c;
+      color: var(--text);
+      font-size: 13px;
+      outline: none;
+    }
+    input[type="text"]:focus, select:focus { border-color: var(--accent); }
+    input[type="range"] { width: 100%; accent-color: var(--accent); }
+    button {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: #1a2333;
+      color: var(--text);
+      padding: 8px 13px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+    button:hover { border-color: var(--accent); }
+    button.active {
+      background: var(--accent);
+      color: #16110a;
+      border-color: var(--accent);
+    }
+    button.primary {
+      background: var(--accent);
+      color: #16110a;
+      border-color: var(--accent);
+    }
+    button.primary:hover { filter: brightness(1.08); }
+    .fetch-bar { display: flex; gap: 8px; }
+    .fetch-bar input { flex: 1; }
+    .status-msg { font-size: 12px; color: var(--muted); min-height: 18px; margin-top: 6px; }
+    .section-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 0 0 10px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    pre {
+      margin: 0;
+      padding: 14px;
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow-x: auto;
+      font-size: 12px;
+      line-height: 1.55;
+      color: #c9d4e8;
+    }
+    .code-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 16px;
+    }
+    footer {
+      text-align: center;
+      margin-top: 26px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="pill-tag">GitHub Profile Animated Pixel Pet</div>
+      <h1>CommitPet Studio</h1>
+      <p>实时预览你的 GitHub 像素宠物、体验彩蛋状态，并一键复制 GitHub Action 配置挂到个人主页</p>
+    </header>
+
+    <div class="grid">
+      <section class="card">
+        <div class="stage-wrap">
+          <div id="svg-preview"></div>
+          <div class="row">
+            <button class="primary" id="btn-download">下载当前 SVG</button>
+            <button id="btn-copy-md">复制 README 代码</button>
+            <button id="btn-copy-yml">复制 Workflow YAML</button>
+          </div>
+        </div>
+
+        <div class="controls">
+          <div class="field">
+            <label>GitHub 用户名（可拉取公开数据）</label>
+            <div class="fetch-bar">
+              <input id="input-user" type="text" value="lunar-veil-wisp" placeholder="例如 lunar-veil-wisp" />
+              <button id="btn-fetch">读取</button>
+            </div>
+            <div class="status-msg" id="fetch-status">当前使用演示数据，输入你的 GitHub ID 点“读取”可同步真实活跃度</div>
+          </div>
+
+          <div class="field">
+            <label>自定义宠物昵称（留空用默认名）</label>
+            <input id="input-name" type="text" placeholder="例如：旺财 / 橘座 / CyberCat" />
+          </div>
+
+          <div class="field">
+            <label>选择宠物物种</label>
+            <div class="row" id="pet-buttons"></div>
+          </div>
+
+          <div class="field">
+            <label>卡片配色主题</label>
+            <div class="row" id="theme-buttons"></div>
+          </div>
+
+          <div class="field">
+            <label>体验心情 / 彩蛋状态</label>
+            <div class="row" id="mood-buttons"></div>
+          </div>
+
+          <div class="field">
+            <label>卡片语言 & 主力语言</label>
+            <div class="row">
+              <select id="select-lang" style="flex:1">
+                <option value="zh" selected>中文</option>
+                <option value="en">English</option>
+              </select>
+              <select id="select-code-lang" style="flex:1">
+                <option value="C" selected>C</option>
+                <option value="C++">C++</option>
+                <option value="Python">Python</option>
+                <option value="TypeScript">TypeScript</option>
+                <option value="JavaScript">JavaScript</option>
+                <option value="Rust">Rust</option>
+                <option value="Go">Go</option>
+                <option value="Java">Java</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>模拟等级（Lv.<span id="lv-val">12</span> — Lv.5 解锁电脑，Lv.30 解锁传说金冠）</label>
+            <input id="range-level" type="range" min="1" max="35" value="12" />
+          </div>
+
+          <div class="field">
+            <label>模拟连续提交天数（<span id="streak-val">8</span> 天）</label>
+            <input id="range-streak" type="range" min="0" max="30" value="8" />
+          </div>
+        </div>
+      </section>
+
+      <section class="code-grid">
+        <div class="card">
+          <div class="section-title">
+            <span>1. Profile 仓库添加 Workflow (.github/workflows/commitpet.yml)</span>
+          </div>
+          <pre id="code-yml"></pre>
+        </div>
+
+        <div class="card">
+          <div class="section-title">
+            <span>2. 粘贴到个人主页 README.md（自动适配亮暗模式）</span>
+          </div>
+          <pre id="code-md"></pre>
+        </div>
+      </section>
+    </div>
+
+    <footer>CommitPet · 零服务器成本 · 纯 SVG + CSS 动画 · 开源协议 MIT</footer>
+  </div>
+
+  <script>
+    // Self-contained CommitPet renderer (works offline via file:// and on GitHub Pages)
+    const PETS = {
+      cat: {
+        id: 'cat',
+        name: { zh: '赛博橘猫', en: 'Mochi Cat' },
+        palette: { K: '#261c15', O: '#f59e42', D: '#d97724', W: '#fff7ed', P: '#fb7185', E: '#1c1917', H: '#ffffff' },
+        frames: [
+          ['................','..KK......KK....','.KPKK....KKPK...','.KOPKKKKKKPOK...','.KOODODODODOK...','.KOOOOOOOOOOK...','.KOOEHOOEHOOK...','.KOPOWPPWOPOK...','..KKOWWWWOKK.KK.','..KOWWWWWOK.KOK.','..KOWWWWWOK.KDK.','..KOOWWWWOOKOOK.','..KOOOWWOOOKKK..','..KWWKOOOKWWK...','...KK.KK.KK.....','................'],
+          ['................','..KK......KK....','.KPKK....KKPK...','.KOPKKKKKKPOK...','.KOODODODODOK...','.KOOOOOOOOOOK...','.KOOEEOOEEOOK...','.KOPOWPPWOPOK...','..KKOWWWWOKK..KK','..KOWWWWWOK..KOK','..KOWWWWWOK.KDK.','..KOOWWWWOOKOOK.','..KOOOWWOOOKKK..','..KWWKOOOKWWK...','...KK.KK.KK.....','................'],
+        ],
+      },
+      capybara: {
+        id: 'capybara',
+        name: { zh: '淡定卡皮巴拉', en: 'Yuzu Capybara' },
+        palette: { K: '#2b1e16', B: '#a67349', L: '#d4a373', D: '#6e472b', E: '#1c1917', P: '#f4978e', T: '#fb923c', G: '#4ade80', H: '#fef08a' },
+        frames: [
+          ['.......GG.......','......KTTK......','.....KTHTTK.....','..KK..KTTK..KK..','.KDBKKKKKKKKBDK.','.KBBBBBBBBBBBBK.','.KBBEEBBBBEEBBK.','.KBPBBLLLLBBPBK.','.KBBBLDLLDLBBBK.','..KBBLLLLLLBBK..','..KBBBBBBBBBBK..','.KBBBLLLLLLBBBK.','.KBBBLLLLLLBBBK.','.KBBBBBBBBBBBBK.','..KDDK....KDDK..','...KK......KK...'],
+          ['........GG......','......KTTK......','.....KTTHTK.....','..KK..KTTK..KK..','.KDBKKKKKKKKBDK.','.KBBBBBBBBBBBBK.','.KBBDDBBBBDDBBK.','.KBPBBLLLLBBPBK.','.KBBBLDLLDLBBBK.','..KBBLLLLLLBBK..','..KBBBBBBBBBBK..','.KBBBLLLLLLBBBK.','.KBBBLLLLLLBBBK.','.KBBBBBBBBBBBBK.','..KDDK....KDDK..','...KK......KK...'],
+        ],
+      },
+      bonsai: {
+        id: 'bonsai',
+        name: { zh: '像素赛博盆栽', en: 'Byte Bonsai' },
+        palette: { K: '#1f2421', G: '#15803d', L: '#4ade80', Y: '#f472b6', T: '#78350f', B: '#a16207', C: '#c26a4a', S: '#e08d6c', E: '#1c1917', P: '#fda4af' },
+        frames: [
+          ['.....KKKKKK.....','....KLLYGLLK....','..KKLGGGGLLGKK..','.KLLGGLLGGGGYLK.','.KGGGGLLGGLLGGK.','..KKGGGGGGGGKK..','....KKKTBKKK....','......KTBK......','.....KTBK.......','.....KTBKK......','..KKKKKKKKKKKK..','..KSSSSSSSSSSK..','...KCCCCCCCCK...','...KCECCCCECK...','...KCPCCCCPCK...','....KKKKKKKK....'],
+          ['.....KKKKKK.....','....KGLGYLLK....','..KKGGLLGGGLKK..','.KGLGGGGLLGGLLK.','.KGGLLGGGGGGYGK.','..KKGGGGGGGGKK..','....KKKTBKKK....','......KTBK......','.....KTBK.......','.....KTBKK......','..KKKKKKKKKKKK..','..KSSSSSSSSSSK..','...KCCCCCCCCK...','...KCKCCCCKCK...','...KCPCCCCPCK...','....KKKKKKKK....'],
+        ],
+      },
+    };
+
+    const PROPS = {
+      crown: { palette: { K: '#422006', G: '#facc15', H: '#fef08a', R: '#f43f5e' }, grid: ['.K...K...K.','KHK.KHK.KHK','KGGKKGKKGGK','KGRGGRGGRGK','KGGGGGGGGGK','.KKKKKKKKK.'] },
+      coffee: { palette: { K: '#261c15', W: '#f8fafc', C: '#78350f', S: '#cbd5e1' }, grid: ['..S..S..','.S..S...','KKKKKK..','KCCCCKK.','KWWWWK.K','KWWWWKK.','KWWWWK..','.KKKK...'] },
+      flame: { palette: { R: '#ef4444', O: '#f97316', Y: '#fde047' }, grid: ['...R...','..ROR..','.ROOOR.','ROOYOOR','ROYYYOR','.OYYYO.','..OOO..'] },
+      heart: { palette: { K: '#881337', P: '#fb7185', H: '#fecdd3' }, grid: ['.KK.KK.','KPHKPPK','KPPPPPK','.KPPPK.','..KPK..','...K...'] },
+      sprout: { palette: { K: '#14532d', G: '#22c55e', L: '#86efac' }, grid: ['.KK..KK.','KGLKKLGK','.KKGGKK.','...KG...','...KG...'] },
+      shades: { palette: { K: '#0f172a', B: '#38bdf8', H: '#e0f2fe' }, grid: ['KKKKKKKKKKKK','KBHBKKKKBHBK','KBBBKKKKBBBK','.KKK....KKK.'] },
+      laptop: { palette: { K: '#1e293b', S: '#94a3b8', C: '#38bdf8', G: '#4ade80' }, grid: ['.KKKKKKKK.','.KCCCCCCK.','.KCGGCCCK.','.KCCCCCCK.','KKKKKKKKKK','KSSSSSSSSK','.KKKKKKKK.'] },
+    };
+
+    const THEMES = {
+      dark: { name: '暗黑', cardBg:'#0d1117', cardBorder:'#30363d', stageBg:'#161b22', stageBorder:'#30363d', floorBg:'#21262d', floorLine:'#30363d', windowDaySky:'#1e3a5f', windowNightSky:'#0b1026', windowFrame:'#30363d', cloudColor:'#60a5fa', starColor:'#fde047', textPrimary:'#f0f6fc', textSecondary:'#8b949e', accent:'#58a6ff', expFill:'#a371f7', hpHigh:'#3fb950', hpMid:'#d29922', hpLow:'#f85149', barTrack:'#21262d', pillBg:'#161b22', pillBorder:'#30363d', badgeBg:'#1f2937', badgeText:'#79c0ff', isDark:true },
+      light: { name: '清爽白', cardBg:'#ffffff', cardBorder:'#d0d7de', stageBg:'#f6f8fa', stageBorder:'#d0d7de', floorBg:'#eaeef2', floorLine:'#d0d7de', windowDaySky:'#bae6fd', windowNightSky:'#1e293b', windowFrame:'#94a3b8', cloudColor:'#ffffff', starColor:'#facc15', textPrimary:'#1f2328', textSecondary:'#656d76', accent:'#0969da', expFill:'#8250df', hpHigh:'#1a7f37', hpMid:'#bf8700', hpLow:'#cf222e', barTrack:'#eaeef2', pillBg:'#f6f8fa', pillBorder:'#d0d7de', badgeBg:'#ddf4ff', badgeText:'#0969da', isDark:false },
+      gameboy: { name: 'GameBoy', cardBg:'#cadc9f', cardBorder:'#306230', stageBg:'#9bbc0f', stageBorder:'#0f380f', floorBg:'#8bac0f', floorLine:'#306230', windowDaySky:'#9bbc0f', windowNightSky:'#306230', windowFrame:'#0f380f', cloudColor:'#cadc9f', starColor:'#cadc9f', textPrimary:'#0f380f', textSecondary:'#306230', accent:'#0f380f', expFill:'#306230', hpHigh:'#0f380f', hpMid:'#306230', hpLow:'#0f380f', barTrack:'#8bac0f', pillBg:'#9bbc0f', pillBorder:'#306230', badgeBg:'#0f380f', badgeText:'#cadc9f', isDark:false },
+      sakura: { name: '樱花甜心', cardBg:'#fff5f7', cardBorder:'#fbcfe8', stageBg:'#ffe4ec', stageBorder:'#f9a8d4', floorBg:'#fce7f3', floorLine:'#f9a8d4', windowDaySky:'#fde2f3', windowNightSky:'#3b1d4a', windowFrame:'#f472b6', cloudColor:'#ffffff', starColor:'#fef08a', textPrimary:'#500724', textSecondary:'#9d174d', accent:'#db2777', expFill:'#ec4899', hpHigh:'#10b981', hpMid:'#f59e0b', hpLow:'#e11d48', barTrack:'#fce7f3', pillBg:'#ffffff', pillBorder:'#fbcfe8', badgeBg:'#fce7f3', badgeText:'#be185d', isDark:false },
+    };
+
+    const MOODS = {
+      'night-owl': { id:'night-owl', icon:'☕', label:{zh:'深夜修仙', en:'Night Owl'}, quote:{zh:'凌晨 Commit，咖啡续命', en:'Late-night coffee commits'} },
+      streak: { id:'streak', icon:'🔥', label:{zh:'狂热心流', en:'On Fire'}, quote:{zh:'键盘冒烟，代码狂飙', en:'Unstoppable coding flow!'} },
+      happy: { id:'happy', icon:'✨', label:{zh:'开心日常', en:'Happy'}, quote:{zh:'稳步推进，今天也很棒', en:'Making steady progress!'} },
+      weekend: { id:'weekend', icon:'😎', label:{zh:'周末卷王', en:'Weekend Pro'}, quote:{zh:'周末还在悄悄卷代码', en:'Shipping on the weekend'} },
+      hungry: { id:'hungry', icon:'🍖', label:{zh:'饿肚子了', en:'Hungry'}, quote:{zh:'好几天没投喂代码啦', en:'Feed me a commit soon!'} },
+      sleeping: { id:'sleeping', icon:'💤', label:{zh:'长草休眠', en:'Sleeping'}, quote:{zh:'头顶长草，快回来推代码', en:'Wake me up with a push'} },
+    };
+
+    const LANG_COLORS = { C:'#555555', 'C++':'#f34b7d', Python:'#3572A5', JavaScript:'#f1e05a', TypeScript:'#3178c6', Rust:'#dea584', Go:'#00ADD8', Java:'#b07219', Unknown:'#8b949e' };
+    const FONT_STACK = "'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, 'PingFang SC', 'Microsoft YaHei', monospace";
+
+    function escapeXml(v) {
+      return String(v ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+    }
+
+    function renderGrid(grid, palette, ps = 5, ox = 0, oy = 0) {
+      let out = '';
+      for (let y = 0; y < grid.length; y++) {
+        const row = grid[y];
+        let x = 0;
+        while (x < row.length) {
+          const ch = row[x];
+          const fill = palette[ch];
+          if (!fill) { x++; continue; }
+          let run = 1;
+          while (x + run < row.length && row[x + run] === ch) run++;
+          out += `<rect x="${ox + x * ps}" y="${oy + y * ps}" width="${run * ps}" height="${ps}" fill="${fill}"/>`;
+          x += run;
+        }
+      }
+      return out;
+    }
+
+    function getStage(lv) {
+      if (lv >= 30) return { id:'legend', zh:'传说形态', en:'Legend' };
+      if (lv >= 15) return { id:'hacker', zh:'完全体', en:'Master' };
+      if (lv >= 5) return { id:'coder', zh:'成长期', en:'Coder' };
+      return { id:'sprout', zh:'萌新期', en:'Sprout' };
+    }
+
+    const ui = {
+      pet: 'cat',
+      theme: 'dark',
+      mood: 'night-owl',
+      lang: 'zh',
+      username: 'lunar-veil-wisp',
+      customName: '',
+      primaryLanguage: 'C',
+      level: 12,
+      streakDays: 8,
+      weeklyCommits: 24,
+      yearlyContributions: 486,
+    };
+
+    function buildSvg() {
+      const pet = PETS[ui.pet];
+      const theme = THEMES[ui.theme];
+      const mood = MOODS[ui.mood];
+      const stage = getStage(ui.level);
+      const langColor = LANG_COLORS[ui.primaryLanguage] || LANG_COLORS.Unknown;
+      const isNight = mood.id === 'night-owl' || mood.id === 'sleeping';
+      const skyFill = isNight ? theme.windowNightSky : theme.windowDaySky;
+      const displayName = ui.customName.trim() || pet.name[ui.lang];
+      const stageText = `LV.${ui.level} ${stage[ui.lang]}`;
+      const moodLine = `${mood.icon} ${mood.label[ui.lang]} · ${mood.quote[ui.lang]}`;
+      const hp = mood.id === 'sleeping' ? 18 : mood.id === 'hungry' ? 36 : Math.min(100, 70 + ui.streakDays * 2);
+      const hpColor = hp >= 65 ? theme.hpHigh : hp >= 35 ? theme.hpMid : theme.hpLow;
+      const expMax = 80 + (ui.level - 1) * 40;
+      const exp = Math.round(expMax * 0.68);
+      const bounceClass = mood.id === 'streak' ? 'cp-bounce-fast' : mood.id === 'sleeping' ? 'cp-breathe-slow' : 'cp-bounce';
+      const matColor = theme.isDark ? '#1f2937' : '#e2e8f0';
+
+      const winDetails = isNight
+        ? `<rect x="40" y="34" width="4" height="4" fill="${theme.starColor}" class="cp-twinkle-a"/><rect x="74" y="42" width="4" height="4" fill="${theme.starColor}" class="cp-twinkle-b"/><rect x="56" y="54" width="3" height="3" fill="${theme.starColor}" class="cp-twinkle-a"/><rect x="86" y="32" width="8" height="12" fill="${theme.starColor}"/><rect x="82" y="36" width="4" height="4" fill="${theme.starColor}"/><rect x="88" y="34" width="6" height="8" fill="${skyFill}"/>`
+        : `<g class="cp-cloud"><rect x="38" y="40" width="18" height="6" fill="${theme.cloudColor}" opacity="0.9"/><rect x="42" y="36" width="10" height="4" fill="${theme.cloudColor}" opacity="0.9"/></g><g class="cp-cloud-slow"><rect x="72" y="50" width="14" height="5" fill="${theme.cloudColor}" opacity="0.75"/><rect x="75" y="47" width="8" height="3" fill="${theme.cloudColor}" opacity="0.75"/></g>`;
+
+      const laptop = stage.id !== 'sprout'
+        ? `<g transform="translate(132,126)">${renderGrid(PROPS.laptop.grid, { ...PROPS.laptop.palette, C: langColor }, 3)}</g>`
+        : '';
+
+      let effects = '';
+      if (stage.id === 'legend') effects += `<g class="cp-float-slow" transform="translate(83,62)">${renderGrid(PROPS.crown.grid, PROPS.crown.palette, 3)}</g>`;
+      if (mood.id === 'streak') effects += `<g class="cp-flame" transform="translate(30,118)">${renderGrid(PROPS.flame.grid, PROPS.flame.palette, 3)}</g><g class="cp-flame-alt" transform="translate(144,102)">${renderGrid(PROPS.flame.grid, PROPS.flame.palette, 3)}</g>`;
+      if (mood.id === 'night-owl') effects += `<g class="cp-float-slow" transform="translate(32,126)">${renderGrid(PROPS.coffee.grid, PROPS.coffee.palette, 3)}</g>`;
+      if (mood.id === 'happy') effects += `<g class="cp-heart" transform="translate(136,76)">${renderGrid(PROPS.heart.grid, PROPS.heart.palette, 3)}</g>`;
+      if (mood.id === 'sleeping') effects += `<g class="cp-float-slow" transform="translate(88,67)">${renderGrid(PROPS.sprout.grid, PROPS.sprout.palette, 3)}</g><text x="132" y="96" font-family="${FONT_STACK}" font-size="14" font-weight="700" fill="${theme.accent}" class="cp-zzz-1">Z</text><text x="144" y="84" font-family="${FONT_STACK}" font-size="12" font-weight="700" fill="${theme.accent}" class="cp-zzz-2">z</text>`;
+      if (mood.id === 'hungry') effects += `<g class="cp-float-slow"><rect x="112" y="66" width="62" height="22" rx="6" fill="${theme.cardBg}" stroke="${theme.hpLow}" stroke-width="1.5"/><text x="143" y="81" text-anchor="middle" font-family="${FONT_STACK}" font-size="12" font-weight="700" fill="${theme.hpLow}">FEED!</text></g>`;
+      if (mood.id === 'weekend') {
+        const sy = pet.id === 'bonsai' ? 143 : 109;
+        effects += `<g class="cp-bounce" transform="translate(82,${sy})">${renderGrid(PROPS.shades.grid, PROPS.shades.palette, 3)}</g><rect x="38" y="84" width="5" height="5" fill="${theme.starColor}" class="cp-twinkle-a"/><rect x="150" y="78" width="5" height="5" fill="${theme.starColor}" class="cp-twinkle-b"/>`;
+      }
+
+      const hpLabel = ui.lang === 'zh' ? `活力 ${hp}% · 连续 ${ui.streakDays} 天` : `HP ${hp}% · ${ui.streakDays}d streak`;
+      const weekChip = ui.lang === 'zh' ? `本周 ${ui.weeklyCommits}` : `7d: ${ui.weeklyCommits}`;
+      const yearChip = ui.lang === 'zh' ? `年贡献 ${ui.yearlyContributions}` : `Year: ${ui.yearlyContributions}`;
+
+      return `<svg xmlns="http://www.w3.org/2000/svg" width="520" height="200" viewBox="0 0 520 200" role="img">
+  <style>
+    .cp-pixel { shape-rendering: crispEdges; }
+    .cp-frame-a { animation: cpBlinkA 2.4s steps(1, end) infinite; }
+    .cp-frame-b { animation: cpBlinkB 2.4s steps(1, end) infinite; }
+    .cp-bounce { animation: cpBounce 1.8s ease-in-out infinite; }
+    .cp-bounce-fast { animation: cpBounceFast 0.75s ease-in-out infinite; }
+    .cp-breathe-slow { animation: cpBreathe 3.2s ease-in-out infinite; }
+    .cp-shadow { animation: cpShadow 1.8s ease-in-out infinite; transform-origin: 100px 161px; }
+    .cp-float-slow { animation: cpFloat 2.4s ease-in-out infinite; }
+    .cp-heart { animation: cpHeart 2.2s ease-out infinite; }
+    .cp-flame { animation: cpFlame 0.6s ease-in-out infinite; }
+    .cp-flame-alt { animation: cpFlame 0.6s ease-in-out 0.3s infinite; }
+    .cp-cloud { animation: cpCloud 9s linear infinite; }
+    .cp-cloud-slow { animation: cpCloud 13s linear infinite; }
+    .cp-twinkle-a { animation: cpTwinkle 1.8s ease-in-out infinite; }
+    .cp-twinkle-b { animation: cpTwinkle 2.4s ease-in-out 0.9s infinite; }
+    .cp-zzz-1 { animation: cpZzz 2.6s ease-out infinite; }
+    .cp-zzz-2 { animation: cpZzz 2.6s ease-out 1.1s infinite; }
+    @keyframes cpBlinkA { 0%, 78% { opacity: 1; } 78.1%, 100% { opacity: 0; } }
+    @keyframes cpBlinkB { 0%, 78% { opacity: 0; } 78.1%, 100% { opacity: 1; } }
+    @keyframes cpBounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+    @keyframes cpBounceFast { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+    @keyframes cpBreathe { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1.5px); } }
+    @keyframes cpShadow { 0%, 100% { transform: scaleX(1); opacity: 0.28; } 50% { transform: scaleX(0.86); opacity: 0.18; } }
+    @keyframes cpFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+    @keyframes cpHeart { 0% { transform: translateY(4px); opacity: 0; } 30% { opacity: 1; } 100% { transform: translateY(-14px); opacity: 0; } }
+    @keyframes cpFlame { 0%, 100% { transform: translateY(0) scaleY(1); } 50% { transform: translateY(-3px) scaleY(1.08); } }
+    @keyframes cpCloud { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(8px); } }
+    @keyframes cpTwinkle { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+    @keyframes cpZzz { 0% { transform: translate(0, 6px); opacity: 0; } 30% { opacity: 1; } 100% { transform: translate(8px, -14px); opacity: 0; } }
+  </style>
+  <rect x="1" y="1" width="518" height="198" rx="16" fill="${theme.cardBg}" stroke="${theme.cardBorder}" stroke-width="1.5"/>
+  <g class="cp-pixel">
+    <rect x="16" y="16" width="168" height="168" rx="12" fill="${theme.stageBg}" stroke="${theme.stageBorder}" stroke-width="1.5"/>
+    <rect x="32" y="28" width="70" height="44" rx="2" fill="${skyFill}" stroke="${theme.windowFrame}" stroke-width="3"/>
+    ${winDetails}
+    <rect x="65" y="28" width="3" height="44" fill="${theme.windowFrame}"/>
+    <rect x="32" y="49" width="70" height="3" fill="${theme.windowFrame}"/>
+    <rect x="122" y="32" width="44" height="34" rx="2" fill="${theme.cardBg}" stroke="${theme.stageBorder}" stroke-width="2"/>
+    <rect x="128" y="39" width="10" height="10" rx="2" fill="${langColor}"/>
+    <rect x="142" y="41" width="18" height="3" fill="${theme.textSecondary}" opacity="0.7"/>
+    <rect x="142" y="47" width="12" height="3" fill="${theme.textSecondary}" opacity="0.45"/>
+    <rect x="128" y="55" width="32" height="4" fill="${langColor}" opacity="0.45"/>
+    <path d="M17 136 H183 V172 A11 11 0 0 1 172 183 H28 A11 11 0 0 1 17 172 Z" fill="${theme.floorBg}"/>
+    <line x1="17" y1="136" x2="183" y2="136" stroke="${theme.floorLine}" stroke-width="2"/>
+    <rect x="44" y="154" width="112" height="14" rx="4" fill="${matColor}" opacity="0.85"/>
+    <rect x="52" y="158" width="96" height="6" rx="2" fill="${langColor}" opacity="0.35"/>
+    ${laptop}
+    <ellipse cx="100" cy="161" rx="30" ry="5" fill="#000" class="cp-shadow"/>
+    <g class="${bounceClass}">
+      <g class="cp-frame-a">${renderGrid(pet.frames[0], pet.palette, 5, 60, 82)}</g>
+      <g class="cp-frame-b">${renderGrid(pet.frames[1], pet.palette, 5, 60, 82)}</g>
+    </g>
+    ${effects}
+  </g>
+  <g font-family="${FONT_STACK}">
+    <text x="204" y="38" font-size="16" font-weight="700" fill="${theme.textPrimary}">${escapeXml(displayName)}</text>
+    <text x="204" y="56" font-size="12" fill="${theme.textSecondary}">@${escapeXml(ui.username)}</text>
+    <rect x="394" y="22" width="108" height="24" rx="12" fill="${theme.badgeBg}" stroke="${theme.stageBorder}" stroke-width="1"/>
+    <text x="448" y="38" text-anchor="middle" font-size="12" font-weight="700" fill="${theme.badgeText}">${escapeXml(stageText)}</text>
+    <rect x="204" y="66" width="298" height="28" rx="8" fill="${theme.pillBg}" stroke="${theme.pillBorder}" stroke-width="1"/>
+    <text x="214" y="84" font-size="12" fill="${theme.textPrimary}">${escapeXml(moodLine)}</text>
+    <text x="204" y="112" font-size="12" font-weight="600" fill="${theme.textSecondary}">${escapeXml(hpLabel)}</text>
+    <rect x="204" y="118" width="298" height="10" rx="5" fill="${theme.barTrack}"/>
+    <rect x="204" y="118" width="${Math.round((hp / 100) * 298)}" height="10" rx="5" fill="${hpColor}"/>
+    <text x="204" y="144" font-size="12" font-weight="600" fill="${theme.textSecondary}">EXP ${exp} / ${expMax}</text>
+    <rect x="204" y="150" width="298" height="8" rx="4" fill="${theme.barTrack}"/>
+    <rect x="204" y="150" width="${Math.round(0.68 * 298)}" height="8" rx="4" fill="${theme.expFill}"/>
+    <g transform="translate(204, 166)">
+      <rect x="0" y="0" width="96" height="22" rx="6" fill="${theme.pillBg}" stroke="${theme.pillBorder}" stroke-width="1"/>
+      <circle cx="13" cy="11" r="4" fill="${langColor}"/>
+      <text x="23" y="15" font-size="12" font-weight="600" fill="${theme.textPrimary}">${escapeXml(ui.primaryLanguage.slice(0, 9))}</text>
+      <rect x="102" y="0" width="84" height="22" rx="6" fill="${theme.pillBg}" stroke="${theme.pillBorder}" stroke-width="1"/>
+      <text x="144" y="15" text-anchor="middle" font-size="12" fill="${theme.textPrimary}">${escapeXml(weekChip)}</text>
+      <rect x="192" y="0" width="106" height="22" rx="6" fill="${theme.pillBg}" stroke="${theme.pillBorder}" stroke-width="1"/>
+      <text x="245" y="15" text-anchor="middle" font-size="12" fill="${theme.textPrimary}">${escapeXml(yearChip)}</text>
+    </g>
+  </g>
+</svg>`;
+    }
+
+    function buildSnippets() {
+      const user = ui.username || 'YOUR_USERNAME';
+      const themeLine = ui.theme === 'dark' || ui.theme === 'light' ? 'auto' : ui.theme;
+      const customNameLine = ui.customName.trim() ? `\n          pet_name: "${ui.customName.trim()}"` : '';
+      const yml = `name: Update CommitPet
+
+on:
+  schedule:
+    - cron: "0 */12 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-pet:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Generate CommitPet SVG
+        uses: lunar-veil-wisp/my-darling@main
+        with:
+          username: "${user}"
+          pet: "${ui.pet}"
+          theme: "${themeLine}"
+          lang: "${ui.lang}"${customNameLine}
+          timezone_offset: "8"
+          output_dir: "dist"
+          github_token: \${{ secrets.GITHUB_TOKEN }}
+
+      - name: Push SVG to output branch
+        uses: crazy-max/ghaction-github-pages@v4
+        with:
+          target_branch: output
+          build_dir: dist
+        env:
+          GITHUB_TOKEN: \${{ secrets.GITHUB_TOKEN }}`;
+
+      const md = themeLine === 'auto'
+        ? `<a href="https://github.com/lunar-veil-wisp/my-darling">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/${user}/${user}/output/commitpet-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/${user}/${user}/output/commitpet-light.svg" />
+    <img alt="My CommitPet" src="https://raw.githubusercontent.com/${user}/${user}/output/commitpet-dark.svg" />
+  </picture>
+</a>`
+        : `<a href="https://github.com/lunar-veil-wisp/my-darling">
+  <img alt="My CommitPet" src="https://raw.githubusercontent.com/${user}/${user}/output/commitpet-${themeLine}.svg" />
+</a>`;
+      return { yml, md };
+    }
+
+    function renderAll() {
+      document.getElementById('svg-preview').innerHTML = buildSvg();
+      const { yml, md } = buildSnippets();
+      document.getElementById('code-yml').textContent = yml;
+      document.getElementById('code-md').textContent = md;
+      document.getElementById('lv-val').textContent = ui.level;
+      document.getElementById('streak-val').textContent = ui.streakDays;
+    }
+
+    function makeButtonGroup(containerId, items, getKey, onSelect) {
+      const box = document.getElementById(containerId);
+      function paint() {
+        box.innerHTML = '';
+        items.forEach(([id, label]) => {
+          const btn = document.createElement('button');
+          btn.textContent = label;
+          if (getKey() === id) btn.classList.add('active');
+          btn.onclick = () => { onSelect(id); paint(); renderAll(); };
+          box.appendChild(btn);
+        });
+      }
+      paint();
+    }
+
+    makeButtonGroup('pet-buttons', [['cat','🐱 橘猫'], ['capybara','🍊 卡皮巴拉'], ['bonsai','🪴 像素盆栽']], () => ui.pet, v => ui.pet = v);
+    makeButtonGroup('theme-buttons', [['dark','暗黑'], ['light','清爽白'], ['gameboy','GameBoy'], ['sakura','樱花']], () => ui.theme, v => ui.theme = v);
+    makeButtonGroup('mood-buttons', [['night-owl','☕ 深夜修仙'], ['streak','🔥 心流'], ['happy','✨ 开心'], ['weekend','😎 周末卷王'], ['hungry','🍖 催更'], ['sleeping','💤 长草']], () => ui.mood, v => ui.mood = v);
+
+    document.getElementById('input-user').addEventListener('input', (e) => { ui.username = e.target.value.trim() || 'developer'; renderAll(); });
+    document.getElementById('input-name').addEventListener('input', (e) => { ui.customName = e.target.value; renderAll(); });
+    document.getElementById('select-lang').addEventListener('change', (e) => { ui.lang = e.target.value; renderAll(); });
+    document.getElementById('select-code-lang').addEventListener('change', (e) => { ui.primaryLanguage = e.target.value; renderAll(); });
+    document.getElementById('range-level').addEventListener('input', (e) => { ui.level = Number(e.target.value); renderAll(); });
+    document.getElementById('range-streak').addEventListener('input', (e) => { ui.streakDays = Number(e.target.value); renderAll(); });
+
+    document.getElementById('btn-fetch').addEventListener('click', async () => {
+      const user = document.getElementById('input-user').value.trim();
+      const status = document.getElementById('fetch-status');
+      if (!user) return;
+      status.textContent = `正在拉取 @${user} 的公开数据...`;
+      try {
+        const [uRes, rRes, eRes] = await Promise.all([
+          fetch(`https://api.github.com/users/${encodeURIComponent(user)}`),
+          fetch(`https://api.github.com/users/${encodeURIComponent(user)}/repos?sort=pushed&per_page=15`),
+          fetch(`https://api.github.com/users/${encodeURIComponent(user)}/events/public?per_page=30`),
+        ]);
+        if (!uRes.ok) throw new Error(`HTTP ${uRes.status}`);
+        const uData = await uRes.json();
+        const repos = rRes.ok ? await rRes.json() : [];
+        const events = eRes.ok ? await eRes.json() : [];
+
+        const langCount = {};
+        repos.forEach(r => { if (r.language) langCount[r.language] = (langCount[r.language] || 0) + 1; });
+        const topLang = Object.entries(langCount).sort((a,b) => b[1]-a[1])[0]?.[0] || 'C';
+
+        const pushes = events.filter(e => e.type === 'PushEvent');
+        const weekAgo = Date.now() - 7 * 86400000;
+        let weekly = 0, night = false;
+        pushes.forEach(ev => {
+          const ts = Date.parse(ev.created_at);
+          if (ts >= weekAgo) weekly += Math.max(1, ev.payload?.size || ev.payload?.commits?.length || 1);
+          const hr = new Date(ts + 8 * 3600000).getUTCHours();
+          if (ts >= weekAgo && hr >= 0 && hr < 5) night = true;
+        });
+
+        ui.username = uData.login;
+        ui.primaryLanguage = topLang;
+        ui.weeklyCommits = weekly;
+        ui.yearlyContributions = Math.max(weekly * 6, (uData.public_repos || 1) * 16 + pushes.length * 5);
+        ui.level = Math.max(1, Math.min(35, Math.floor(Math.sqrt(ui.yearlyContributions / 8)) + 1));
+        ui.mood = night ? 'night-owl' : weekly >= 10 ? 'streak' : weekly > 0 ? 'happy' : 'hungry';
+
+        document.getElementById('range-level').value = ui.level;
+        if ([...document.getElementById('select-code-lang').options].some(o => o.value === topLang)) {
+          document.getElementById('select-code-lang').value = topLang;
+        }
+        status.textContent = `已同步 @${uData.login}（公开仓库 ${uData.public_repos} 个，主力语言 ${topLang}）`;
+        renderAll();
+      } catch (err) {
+        status.textContent = `读取失败（${err.message}），请确认用户名拼写或稍后再试`;
+      }
+    });
+
+    document.getElementById('btn-download').addEventListener('click', () => {
+      const blob = new Blob([buildSvg()], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `commitpet-${ui.pet}-${ui.theme}.svg`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    async function copyText(text, btnId) {
+      const btn = document.getElementById(btnId);
+      const orig = btn.textContent;
+      await navigator.clipboard.writeText(text);
+      btn.textContent = '已复制 ✓';
+      setTimeout(() => btn.textContent = orig, 1500);
+    }
+    document.getElementById('btn-copy-md').addEventListener('click', () => copyText(buildSnippets().md, 'btn-copy-md'));
+    document.getElementById('btn-copy-yml').addEventListener('click', () => copyText(buildSnippets().yml, 'btn-copy-yml'));
+
+    renderAll();
+  </script>
+</body>
+</html>

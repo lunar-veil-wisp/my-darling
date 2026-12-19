@@ -1,0 +1,31 @@
+{
+  "name": "commitpet",
+  "version": "0.1.0",
+  "description": "Raise an animated pixel pet on your GitHub Profile README powered by your commits.",
+  "type": "module",
+  "main": "src/action.js",
+  "bin": {
+    "commitpet": "src/cli.js"
+  },
+  "scripts": {
+    "demo": "node src/cli.js --demo",
+    "test": "node --test test/*.test.js"
+  },
+  "keywords": [
+    "github-profile-readme",
+    "github-actions",
+    "pixel-art",
+    "svg-animation",
+    "pet",
+    "gamification"
+  ],
+  "homepage": "https://lunar-veil-wisp.github.io/my-darling/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/lunar-veil-wisp/my-darling.git"
+  },
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
